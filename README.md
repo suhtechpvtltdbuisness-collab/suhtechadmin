@@ -67,7 +67,7 @@ Each module's `endpoint` is set in `src/config/resources/<module>.js`. Expected 
 The key name of the array/object doesn't matter (`http.js` detects it). If `total` is
 missing, search/filter/paging happen in the browser. A `401` logs the admin out.
 
-Still missing on the website API: `/services`, `/users`, `/settings`, `PUT /auth/me`,
+Still missing on the website API: `/cms/:page`, `/services`, `/users`, `/settings`, `PUT /auth/me`,
 and `status` / `source` / `notes` fields on the `Contact` model.
 
 ## Adding a module

@@ -4,6 +4,7 @@ import { Eye, EyeOff, ImageIcon, Plus, Star, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Button, Input, Select, Switch, TagInput, Textarea } from "../ui";
 import { cn, toDateInput } from "../../utils/format";
+import { WEBSITE_URL } from "../../services/config";
 
 // Full class names so Tailwind can see them (repeater sub-field widths on a 6-col grid).
 const SPAN = { 1: "sm:col-span-1", 2: "sm:col-span-2", 3: "sm:col-span-3", 4: "sm:col-span-4", 6: "sm:col-span-6" };
@@ -39,7 +40,7 @@ function RatingInput({ value = 0, onChange }) {
   );
 }
 
-/** Repeating group of sub-fields, e.g. invoice line items, FAQs, metrics. */
+/** Repeating group of sub-fields, e.g. FAQs, metrics. */
 function Repeater({ field, value, onChange }) {
   const rows = Array.isArray(value) ? value : [];
   const empty = Object.fromEntries(field.fields.map((f) => [f.name, f.type === "number" ? 0 : ""]));
@@ -142,7 +143,7 @@ export function FieldControl({ field, value, onChange, error, compact }) {
           <div className="flex aspect-video max-h-44 items-center justify-center overflow-hidden rounded-lg border border-dashed border-border bg-muted/40">
             {value ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={value} alt="Preview" className="size-full object-cover" />
+              <img src={value.startsWith("/") ? `${WEBSITE_URL}${value}` : value} alt="Preview" className="size-full object-cover" />
             ) : (
               <span className="flex items-center gap-2 text-xs text-muted-foreground">
                 <ImageIcon className="size-4" /> Image preview

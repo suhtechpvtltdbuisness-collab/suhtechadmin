@@ -33,15 +33,6 @@ export function formatCurrency(value) {
   return inr.format(Number(value));
 }
 
-/** Short currency: ₹1.2L, ₹3.4Cr, ₹12K */
-export function formatCompactCurrency(value) {
-  const n = Number(value) || 0;
-  if (Math.abs(n) >= 1e7) return `₹${(n / 1e7).toFixed(1)}Cr`;
-  if (Math.abs(n) >= 1e5) return `₹${(n / 1e5).toFixed(1)}L`;
-  if (Math.abs(n) >= 1e3) return `₹${(n / 1e3).toFixed(1)}K`;
-  return `₹${n}`;
-}
-
 export function formatNumber(value) {
   if (value == null || value === "") return "—";
   return new Intl.NumberFormat("en-IN").format(Number(value));

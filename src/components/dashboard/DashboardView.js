@@ -1,14 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { FolderKanban, IndianRupee, Inbox, Receipt, RefreshCw } from "lucide-react";
+import { FileText, GraduationCap, Inbox, Mail, RefreshCw } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { dashboardService } from "../../services/dashboard.service";
 import { Button, Card, CardBody, CardHeader, ErrorState, PageHeader, Skeleton } from "../ui";
-import { formatCompactCurrency } from "../../utils/format";
+import { GrowthChart } from "./GrowthChart";
 import { KpiCard } from "./KpiCard";
-import { RevenueChart } from "./RevenueChart";
-import { ActiveProjects, ProjectStatus, QuickActions, RecentInvoices, RecentLeads } from "./Widgets";
+import { LeadStatus, QuickActions, RecentBlogs, RecentLeads } from "./Widgets";
 
 function greeting() {
   const h = new Date().getHours();
@@ -38,7 +37,6 @@ export function DashboardView() {
   }, [load]);
 
   const k = data?.kpis;
-  const profit = data ? data.monthly.reduce((a, m) => a + m.revenue - m.expenses, 0) : 0;
 
   return (
     <>
@@ -59,38 +57,30 @@ export function DashboardView() {
       ) : (
         <div className="space-y-6">
           <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 xl:grid-cols-4 sm:gap-4">
+            <KpiCard loading={!data} label="Leads" value={k?.leads} hint={k && `${k.newLeads} new`} icon={Inbox} href="/leads" />
             <KpiCard
               loading={!data}
-              label="Total revenue"
-              value={k && formatCompactCurrency(k.revenue)}
-              change={k?.revenueChange}
-              hint="vs last month"
-              icon={IndianRupee}
-              href="/sales"
+              label="Subscribers"
+              value={k?.subscribers}
+              hint={k && `active · ${k.totalSubscribers} total`}
+              icon={Mail}
+              href="/subscribers"
             />
             <KpiCard
               loading={!data}
-              label="Active projects"
-              value={k?.activeProjects}
-              hint={k && `${k.totalProjects} total`}
-              icon={FolderKanban}
-              href="/projects"
+              label="Published blogs"
+              value={k?.publishedBlogs}
+              hint={k && `${k.draftBlogs} in draft`}
+              icon={FileText}
+              href="/blogs"
             />
             <KpiCard
               loading={!data}
-              label="Leads"
-              value={k?.leads}
-              hint={k && `${k.newLeads} new · ${k.subscribers} subscribers`}
-              icon={Inbox}
-              href="/leads"
-            />
-            <KpiCard
-              loading={!data}
-              label="Unpaid invoices"
-              value={k && formatCompactCurrency(k.pendingAmount)}
-              hint={k && `${k.pendingInvoices} open · ${k.overdueInvoices} overdue`}
-              icon={Receipt}
-              href="/invoices"
+              label="Open jobs"
+              value={k?.openJobs}
+              hint={k && `${k.totalJobs} total`}
+              icon={GraduationCap}
+              href="/jobs"
             />
           </div>
 
@@ -98,26 +88,20 @@ export function DashboardView() {
 
           <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
             <Card className="xl:col-span-2">
-              <CardHeader
-                title="Revenue vs expenses"
-                description={data ? `Last 6 months · Net ${formatCompactCurrency(profit)}` : "Last 6 months"}
-              />
-              <CardBody>{data ? <RevenueChart data={data.monthly} /> : <Skeleton className="h-[290px] w-full" />}</CardBody>
+              <CardHeader title="New leads and subscribers" description="Last 6 months" />
+              <CardBody>{data ? <GrowthChart data={data.monthly} /> : <Skeleton className="h-[290px] w-full" />}</CardBody>
             </Card>
-            {data ? <ProjectStatus data={data.projectStatus} /> : <Skeleton className="h-80 rounded-2xl" />}
+            {data ? <LeadStatus data={data.leadStatus} /> : <Skeleton className="h-80 rounded-2xl" />}
           </div>
 
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 xl:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
             {data ? (
               <>
                 <RecentLeads leads={data.recentLeads} />
-                <RecentInvoices invoices={data.recentInvoices} />
-                <div className="lg:col-span-2 xl:col-span-1">
-                  <ActiveProjects projects={data.activeProjectList} />
-                </div>
+                <RecentBlogs blogs={data.recentBlogs} />
               </>
             ) : (
-              [0, 1, 2].map((i) => <Skeleton key={i} className="h-80 rounded-2xl" />)
+              [0, 1].map((i) => <Skeleton key={i} className="h-80 rounded-2xl" />)
             )}
           </div>
         </div>

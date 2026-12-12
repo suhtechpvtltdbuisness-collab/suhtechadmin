@@ -4,7 +4,7 @@ import { delay, mockDb } from "../mock/db";
 import { getPath } from "../utils/format";
 
 /**
- * Generic CRUD service. Every module (blogs, invoices, employees, ...) uses this
+ * Generic CRUD service. Every module (blogs, leads, services, ...) uses this
  * with its resource config, so wiring a real API is done in ONE place.
  *
  * Real API contract expected (matches the existing /api routes):

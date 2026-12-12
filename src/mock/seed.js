@@ -5,14 +5,12 @@
 
 const DAY = 86400000;
 const daysAgo = (n) => new Date(Date.now() - n * DAY).toISOString();
-const daysAhead = (n) => new Date(Date.now() + n * DAY).toISOString();
 const id = (prefix, i) => `${prefix}_${String(i + 1).padStart(3, "0")}`;
 const pick = (arr, i) => arr[i % arr.length];
 
 const firstNames = ["Aarav", "Priya", "Rohan", "Ananya", "Vikram", "Sneha", "Karan", "Isha", "Arjun", "Meera", "Rahul", "Nisha", "Aditya", "Pooja", "Siddharth", "Kavya"];
 const lastNames = ["Sharma", "Verma", "Patel", "Iyer", "Reddy", "Gupta", "Mehta", "Nair", "Singh", "Kapoor", "Joshi", "Das"];
 const companies = ["Nimbus Retail", "GreenLeaf Organics", "Bharat Logistics", "UrbanNest Realty", "MediCore Labs", "EduSpark Academy", "FinEdge Capital", "Trailblaze Travels", "Spice Route Foods", "Zenith Motors", "CloudKart", "Pixel Studio"];
-const cities = ["Bengaluru", "Mumbai", "Delhi", "Pune", "Hyderabad", "Chennai", "Noida", "Jaipur"];
 
 const person = (i) => `${pick(firstNames, i)} ${pick(lastNames, i * 3 + 1)}`;
 const emailOf = (name, domain = "gmail.com") => `${name.toLowerCase().replace(/\s+/g, ".")}@${domain}`;
@@ -165,216 +163,11 @@ const jobs = [
   createdAt: daysAgo(i * 6 + 1),
 }));
 
-/* -------------------------------- Employees ------------------------------- */
-const designations = [
-  ["Tech Lead", "Development"], ["Full Stack Developer", "Development"], ["Frontend Developer", "Development"],
-  ["DevOps Engineer", "DevOps"], ["UI/UX Designer", "Design"], ["QA Engineer", "QA"],
-  ["Project Manager", "Management"], ["Sales Executive", "Sales"], ["Support Engineer", "Support"],
-  ["Backend Developer", "Development"],
-];
-const employees = designations.map(([designation, department], i) => {
-  const firstName = pick(firstNames, i + 1);
-  const lastName = pick(lastNames, i + 4);
-  return {
-    _id: id("emp", i),
-    employeeId: `SUH${String(101 + i)}`,
-    firstName,
-    lastName,
-    email: `${firstName.toLowerCase()}.${lastName.toLowerCase()}@suhtech.in`,
-    phone: phone(i + 30),
-    designation,
-    department,
-    skills: department === "Development" ? ["React", "Node.js"] : [department],
-    joiningDate: daysAgo(200 + i * 60),
-    employeeType: i === 9 ? "Intern" : "Full-time",
-    status: i === 8 ? "On Leave" : "Active",
-    workMode: pick(["On-site", "Hybrid", "Remote"], i),
-    city: pick(cities, i),
-    salary: 35000 + i * 8500,
-    gender: i % 2 ? "Female" : "Male",
-    bloodGroup: pick(["O+", "B+", "A+", "AB+"], i),
-    emergencyContact: { name: person(i + 11), phone: phone(i + 60), relation: "Parent" },
-    bankDetails: { bankName: pick(["HDFC Bank", "ICICI Bank", "SBI"], i), accountNumber: `50100${2345678 + i}`, ifscCode: "HDFC0001234" },
-    isActive: true,
-    createdAt: daysAgo(200 + i * 60),
-  };
-});
-
-/* --------------------------------- Salaries ------------------------------- */
-const salaries = employees.slice(0, 8).map((e, i) => {
-  const basic = Math.round(e.salary * 0.6);
-  const HRA = Math.round(e.salary * 0.25);
-  const Special = e.salary - basic - HRA;
-  const PF = Math.round(basic * 0.12);
-  const Tax = Math.round(e.salary * 0.05);
-  return {
-    _id: id("sal", i),
-    employeeId: e.employeeId,
-    name: `${e.firstName} ${e.lastName}`,
-    role: e.designation,
-    department: e.department,
-    phone: e.phone,
-    email: e.email,
-    paymentDate: daysAgo(i < 5 ? 10 : -2),
-    paymentMode: "Bank Transfer",
-    status: i < 5 ? "Paid" : "Pending",
-    breakdown: { basic, allowances: { HRA, Special }, deductions: { PF, Tax } },
-    net: basic + HRA + Special - PF - Tax,
-    createdAt: daysAgo(12),
-  };
-});
-
-/* -------------------------------- Projects -------------------------------- */
-const projectDefs = [
-  ["Nimbus Storefront Revamp", "Web Development", "In Progress"],
-  ["MediCore Reports Portal", "Custom Software", "Completed"],
-  ["Bharat Fleet Tracker v2", "Web Development", "In Progress"],
-  ["CloudKart AWS Migration", "DevOps", "In Progress"],
-  ["EduSpark Mobile App", "Mobile Development", "Planning"],
-  ["FinEdge AMC 2026", "Maintenance", "In Progress"],
-  ["Zenith Motors Website", "Web Development", "Completed"],
-  ["Spice Route Ordering App", "Mobile Development", "On Hold"],
-  ["Pixel Studio Cloud Setup", "Cloud Services", "Completed"],
-  ["UrbanNest CRM", "Custom Software", "Planning"],
-];
-const projects = projectDefs.map(([projectName, serviceType, status], i) => {
-  const clientName = pick(companies, i);
-  const budget = 80000 + ((i * 47000) % 420000);
-  return {
-    _id: id("prj", i),
-    projectName,
-    projectCode: `PRJ-26${String(i + 1).padStart(2, "0")}`,
-    clientName,
-    clientEmail: `contact@${clientName.toLowerCase().replace(/\s+/g, "")}.in`,
-    clientPhone: phone(i + 90),
-    description: `${projectName} for ${clientName}.`,
-    serviceType,
-    startDate: daysAgo(150 - i * 12),
-    endDate: daysAhead(30 + i * 10),
-    status,
-    budget,
-    spentAmount: status === "Completed" ? budget * 0.92 : Math.round(budget * (0.15 + (i % 5) * 0.12)),
-    technologies: pick([["Next.js", "Node.js"], ["React Native"], ["AWS", "Terraform"], ["Flutter", "Firebase"]], i),
-    isActive: true,
-    createdAt: daysAgo(150 - i * 12),
-  };
-});
-
-/* ---------------------------------- Sales --------------------------------- */
-const sales = Array.from({ length: 16 }, (_, i) => ({
-  _id: id("sale", i),
-  clientName: pick(companies, i + 2),
-  contactPerson: person(i + 3),
-  email: emailOf(person(i + 3), "company.in"),
-  phone: phone(i + 120),
-  projectTitle: pick(["Website Development", "Mobile App", "DevOps Setup", "AMC Renewal", "SEO Package", "Cloud Migration"], i),
-  amount: 25000 + ((i * 38500) % 260000),
-  paymentMethod: pick(["Bank Transfer", "UPI", "Cheque"], i),
-  status: pick(["Completed", "In Progress", "Completed", "Pending"], i),
-  date: daysAgo(i * 11 + 2),
-  createdAt: daysAgo(i * 11 + 2),
-}));
-
-/* -------------------------------- Invoices -------------------------------- */
-const invoices = Array.from({ length: 12 }, (_, i) => {
-  const subtotal = 40000 + ((i * 29000) % 220000);
-  const taxAmount = Math.round(subtotal * 0.18);
-  const status = pick(["Paid", "Pending", "Sent", "Paid", "Overdue", "Draft"], i);
-  const prj = projects[i % projects.length];
-  return {
-    _id: id("inv", i),
-    invoiceNumber: `SUH/26/${String(i + 101)}`,
-    documentType: i % 5 === 2 ? "Quotation" : "Invoice",
-    projectCode: prj.projectCode,
-    projectName: prj.projectName,
-    clientName: prj.clientName,
-    clientEmail: prj.clientEmail,
-    clientPhone: prj.clientPhone,
-    clientAddress: `${pick(cities, i)}, India`,
-    serviceType: pick(["One-Time Project", "AMC", "Monthly Deliverables"], i),
-    paymentTerms: pick(["Net 15", "Net 30", "50% Advance, 50% on Delivery"], i),
-    services: [
-      { description: "Development", serviceCategory: "Development", quantity: 1, unit: "project", rate: Math.round(subtotal * 0.7), amount: Math.round(subtotal * 0.7) },
-      { description: "Deployment & Support", serviceCategory: "Support", quantity: 1, unit: "project", rate: subtotal - Math.round(subtotal * 0.7), amount: subtotal - Math.round(subtotal * 0.7) },
-    ],
-    subtotal,
-    taxRate: 18,
-    taxAmount,
-    discount: 0,
-    total: subtotal + taxAmount,
-    invoiceDate: daysAgo(i * 13 + 3),
-    dueDate: status === "Overdue" ? daysAgo(5) : daysAhead(15 - i),
-    status,
-    paymentDate: status === "Paid" ? daysAgo(i * 13) : null,
-    createdAt: daysAgo(i * 13 + 3),
-  };
-});
-
-/* -------------------------------- Expenses -------------------------------- */
-const expenseDefs = [
-  ["Office Rent", "Rent", 65000], ["AWS Bill", "Software", 18400], ["Google Workspace", "Software", 4200],
-  ["Electricity", "Utilities", 7800], ["Client Visit – Mumbai", "Travel", 12500], ["Meta Ads", "Marketing", 30000],
-  ["MacBook Pro", "Equipment", 189000], ["Team Lunch", "Misc", 6500], ["Internet", "Utilities", 2999],
-  ["Figma License", "Software", 3600], ["Google Ads", "Marketing", 22000], ["Office Rent", "Rent", 65000],
-];
-const expenses = expenseDefs.map(([title, category, amount], i) => ({
-  _id: id("exp", i),
-  title,
-  category,
-  amount,
-  paymentMethod: pick(["Bank Transfer", "Credit Card", "UPI"], i),
-  status: pick(["Paid", "Paid", "Approved", "Pending"], i),
-  description: "",
-  date: daysAgo(i * 14 + 1),
-  createdAt: daysAgo(i * 14 + 1),
-}));
-
-/* ---------------------------------- Orders -------------------------------- */
-const orders = Array.from({ length: 10 }, (_, i) => {
-  const name = person(i + 4);
-  const subtotal = 799 + ((i * 1299) % 5000);
-  return {
-    _id: id("ord", i),
-    orderNumber: `ORD-${String(5001 + i)}`,
-    customer: { name, email: emailOf(name), phone: phone(i + 150), address: { city: pick(cities, i), state: "", country: "IN", postal_code: "560001" } },
-    items: [{ name: pick(["Custom T-Shirt", "QR Code Mug", "Hoodie"], i), quantity: 1 + (i % 3), price: subtotal }],
-    subtotal,
-    discount: i % 4 === 0 ? 100 : 0,
-    total: subtotal - (i % 4 === 0 ? 100 : 0) + 99,
-    couponCode: i % 4 === 0 ? "WELCOME100" : "",
-    status: pick(["delivered", "shipped", "processing", "pending", "cancelled"], i),
-    createdAt: daysAgo(i * 3 + 1),
-  };
-});
-
-/* --------------------------------- Coupons -------------------------------- */
-const coupons = [
-  ["WELCOME100", "fixed", 100], ["FESTIVE20", "percentage", 20], ["NEWYEAR15", "percentage", 15], ["FLAT500", "fixed", 500],
-].map(([code, type, value], i) => ({
-  _id: id("cpn", i),
-  code,
-  type,
-  value,
-  maxDiscount: type === "percentage" ? 1000 : null,
-  minPurchase: 499 + i * 500,
-  validFrom: daysAgo(30),
-  validUntil: daysAhead(30 + i * 15),
-  usageLimit: 100,
-  usedCount: 12 + i * 9,
-  isActive: i !== 2,
-  createdAt: daysAgo(30 + i),
-}));
-
 /* ---------------------------------- Users --------------------------------- */
 const users = [
   { _id: "admin-1", name: "Yuvraj Singh", email: "admin@suhtech.in", role: "admin", createdAt: daysAgo(400) },
-  ...employees.slice(0, 4).map((e, i) => ({
-    _id: id("usr", i),
-    name: `${e.firstName} ${e.lastName}`,
-    email: e.email,
-    role: "employee",
-    createdAt: e.createdAt,
-  })),
+  { _id: "usr_001", name: "Priya Sharma", email: "priya@suhtech.in", role: "employee", createdAt: daysAgo(200) },
+  { _id: "usr_002", name: "Rohan Patel", email: "rohan@suhtech.in", role: "employee", createdAt: daysAgo(120) },
 ];
 
 export const seedData = {
@@ -385,13 +178,5 @@ export const seedData = {
   services,
   testimonials,
   jobs,
-  employees,
-  salaries,
-  projects,
-  sales,
-  invoices,
-  expenses,
-  orders,
-  coupons,
   users,
 };

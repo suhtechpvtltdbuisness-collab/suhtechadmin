@@ -28,15 +28,15 @@ function GlassCard({ className, style, children }) {
 function Showcase() {
   return (
     <div className="relative mx-auto h-[340px] w-full max-w-[580px]" aria-hidden="true">
-      {/* Revenue card */}
+      {/* Enquiries card */}
       <GlassCard className="left-0 top-12 w-[300px] animate-[login-float_7s_ease-in-out_infinite]">
         <div className="flex items-center justify-between">
-          <p className="text-xs font-medium text-white/60">Revenue · this month</p>
+          <p className="text-xs font-medium text-white/60">Website enquiries · this month</p>
           <span className="inline-flex items-center gap-1 rounded-full bg-emerald-400/15 px-2 py-0.5 text-[11px] font-semibold text-emerald-300">
             <TrendingUp className="size-3" /> 18%
           </span>
         </div>
-        <p className="mt-1 text-3xl font-semibold tracking-tight text-white">₹6,52,500</p>
+        <p className="mt-1 text-3xl font-semibold tracking-tight text-white">48</p>
         <div className="mt-4 flex h-20 items-end gap-1.5">
           {BARS.map((h, i) => (
             <div
@@ -61,24 +61,24 @@ function Showcase() {
         </div>
       </GlassCard>
 
-      {/* Invoice paid */}
+      {/* Blog published */}
       <GlassCard className="bottom-8 right-0 w-[260px] animate-[login-float_9s_ease-in-out_infinite_2s]">
         <div className="flex items-center gap-3">
           <span className="grid size-9 place-items-center rounded-xl bg-emerald-400/15 text-emerald-300">
             <CheckCircle2 className="size-5" />
           </span>
           <div>
-            <p className="text-sm font-medium text-white">Invoice paid</p>
-            <p className="text-xs text-white/60">SUH/26/104 · ₹1,49,860</p>
+            <p className="text-sm font-medium text-white">Blog published</p>
+            <p className="text-xs text-white/60">CI/CD Pipelines Explained</p>
           </div>
         </div>
       </GlassCard>
 
-      {/* Projects pill */}
+      {/* Subscribers pill */}
       <GlassCard className="bottom-0 left-8 w-[210px] animate-[login-float_6s_ease-in-out_infinite_0.5s] py-3">
-        <p className="text-xs text-white/60">Active projects</p>
+        <p className="text-xs text-white/60">New subscribers</p>
         <div className="mt-1.5 flex items-center gap-2">
-          <span className="text-xl font-semibold text-white">4</span>
+          <span className="text-xl font-semibold text-white">12</span>
           <div className="flex -space-x-1.5">
             {["Aarav Sharma", "Priya Iyer", "Karan Mehta"].map((n) => (
               <Avatar key={n} name={n} size="sm" className="size-7 text-[10px] ring-2 ring-white/20" />
@@ -125,13 +125,13 @@ function BrandPanel() {
               <Sparkles className="size-3.5 text-amber-300" /> Everything in one place
             </span>
             <h1 className="mt-5 text-4xl font-semibold leading-[1.1] tracking-tight text-white xl:text-5xl">
-              Your business,{" "}
+              Your website,{" "}
               <span className="bg-gradient-to-r from-blue-400 via-violet-400 to-cyan-300 bg-clip-text text-transparent">
                 one dashboard.
               </span>
             </h1>
             <p className="mt-4 text-base leading-relaxed text-white/60">
-              Leads, projects, invoices, payroll and website content — managed from a single command center.
+              Leads, blogs, portfolio and website content — managed from a single command center.
             </p>
           </div>
           <Showcase />

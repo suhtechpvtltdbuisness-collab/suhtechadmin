@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { cn, formatCompactCurrency, formatCurrency } from "../../utils/format";
+import { cn, formatNumber } from "../../utils/format";
 
 // Categorical slots 1 & 2 from the validated reference palette (light / dark steps).
 const SERIES = [
-  { key: "revenue", label: "Revenue", swatch: "bg-[#257de0] dark:bg-[#338ced]", fill: "fill-[#257de0] dark:fill-[#338ced]" },
-  { key: "expenses", label: "Expenses", swatch: "bg-[#f47230] dark:bg-[#e76624]", fill: "fill-[#f47230] dark:fill-[#e76624]" },
+  { key: "leads", label: "Leads", swatch: "bg-[#257de0] dark:bg-[#338ced]", fill: "fill-[#257de0] dark:fill-[#338ced]" },
+  { key: "subscribers", label: "Subscribers", swatch: "bg-[#f47230] dark:bg-[#e76624]", fill: "fill-[#f47230] dark:fill-[#e76624]" },
 ];
 
 function useWidth() {
@@ -21,22 +21,23 @@ function useWidth() {
   return [ref, width];
 }
 
+/** Axis maximum that splits into four whole-number steps (these are counts). */
 function niceMax(v) {
-  if (v <= 0) return 1000;
-  const pow = 10 ** Math.floor(Math.log10(v));
-  const step = [1, 2, 2.5, 5, 10].find((s) => s * pow * 4 >= v) || 10;
+  const raw = Math.max(1, v / 4);
+  const pow = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 2.5, 5, 10].find((s) => s * pow >= raw && Number.isInteger(s * pow));
   return step * pow * 4;
 }
 
-/** Grouped bars: revenue vs expenses per month, with hover tooltip and a table fallback. */
-export function RevenueChart({ data }) {
+/** Grouped bars: new leads and subscribers per month, with hover tooltip and a table fallback. */
+export function GrowthChart({ data }) {
   const [ref, width] = useWidth();
   const [hover, setHover] = useState(null);
   const height = 260;
-  const pad = { top: 12, right: 8, bottom: 28, left: 48 };
+  const pad = { top: 12, right: 8, bottom: 28, left: 36 };
   const innerW = Math.max(0, width - pad.left - pad.right);
   const innerH = height - pad.top - pad.bottom;
-  const max = niceMax(Math.max(...data.flatMap((d) => [d.revenue, d.expenses]), 0));
+  const max = niceMax(Math.max(...data.flatMap((d) => [d.leads, d.subscribers]), 0));
   const ticks = [0, 0.25, 0.5, 0.75, 1].map((t) => t * max);
   const band = data.length ? innerW / data.length : 0;
   const barW = Math.max(4, Math.min(28, (band * 0.6 - 2) / 2));
@@ -62,12 +63,12 @@ export function RevenueChart({ data }) {
       </div>
       <div ref={ref} className="relative w-full" style={{ height }}>
         {width > 0 && (
-          <svg width={width} height={height} role="img" aria-label="Monthly revenue and expenses for the last six months">
+          <svg width={width} height={height} role="img" aria-label="New leads and subscribers per month for the last six months">
             {ticks.map((t) => (
               <g key={t}>
                 <line x1={pad.left} x2={width - pad.right} y1={y(t)} y2={y(t)} className="stroke-border" strokeDasharray={t === 0 ? undefined : "3 3"} />
                 <text x={pad.left - 8} y={y(t)} dy="0.32em" textAnchor="end" className="fill-muted-foreground text-[11px] tabular-nums">
-                  {formatCompactCurrency(t)}
+                  {formatNumber(t)}
                 </text>
               </g>
             ))}
@@ -77,8 +78,8 @@ export function RevenueChart({ data }) {
               return (
                 <g key={d.month}>
                   {hover === i && <rect x={pad.left + band * i} y={pad.top} width={band} height={innerH} className="fill-muted/60" />}
-                  <path d={barPath(x0, d.revenue)} className={SERIES[0].fill} />
-                  <path d={barPath(cx + 1, d.expenses)} className={SERIES[1].fill} />
+                  <path d={barPath(x0, d.leads)} className={SERIES[0].fill} />
+                  <path d={barPath(cx + 1, d.subscribers)} className={SERIES[1].fill} />
                   <text x={cx} y={height - 8} textAnchor="middle" className="fill-muted-foreground text-[11px]">
                     {d.month}
                   </text>
@@ -111,25 +112,21 @@ export function RevenueChart({ data }) {
                 <span className="inline-flex items-center gap-1.5 text-muted-foreground">
                   <span className={cn("size-2 rounded-sm", s.swatch)} /> {s.label}
                 </span>
-                <span className="font-medium tabular-nums text-foreground">{formatCurrency(data[hover][s.key])}</span>
+                <span className="font-medium tabular-nums text-foreground">{formatNumber(data[hover][s.key])}</span>
               </p>
             ))}
-            <p className="mt-1 flex justify-between gap-4 border-t border-border pt-1">
-              <span className="text-muted-foreground">Profit</span>
-              <span className="font-medium tabular-nums text-foreground">{formatCurrency(data[hover].revenue - data[hover].expenses)}</span>
-            </p>
           </div>
         )}
       </div>
       {/* Screen-reader table */}
       <table className="sr-only">
-        <caption>Revenue and expenses by month</caption>
+        <caption>New leads and subscribers by month</caption>
         <thead>
-          <tr><th>Month</th><th>Revenue</th><th>Expenses</th></tr>
+          <tr><th>Month</th><th>Leads</th><th>Subscribers</th></tr>
         </thead>
         <tbody>
           {data.map((d) => (
-            <tr key={d.month}><td>{d.month}</td><td>{formatCurrency(d.revenue)}</td><td>{formatCurrency(d.expenses)}</td></tr>
+            <tr key={d.month}><td>{d.month}</td><td>{d.leads}</td><td>{d.subscribers}</td></tr>
           ))}
         </tbody>
       </table>

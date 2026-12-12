@@ -55,7 +55,7 @@ export function CommandMenu({ open, onClose }) {
                 onClose();
               }
             }}
-            placeholder="Jump to… (leads, invoices, blogs)"
+            placeholder="Jump to… (leads, blogs, services)"
             className="h-12 flex-1 bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
           />
           <kbd className="rounded border border-border px-1.5 py-0.5 text-[10px] text-muted-foreground">ESC</kbd>

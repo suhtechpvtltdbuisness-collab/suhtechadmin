@@ -1,7 +1,7 @@
 import Link from "next/link";
-import { ArrowRight, FileText, FolderKanban, Receipt, UserPlus } from "lucide-react";
+import { ArrowRight, Briefcase, FileText, Layers, PanelsTopLeft } from "lucide-react";
 import { Avatar, Card, CardHeader, EmptyState, StatusBadge } from "../ui";
-import { formatCurrency, formatDate, formatRelative } from "../../utils/format";
+import { formatDate, formatRelative } from "../../utils/format";
 
 function ViewAll({ href }) {
   return (
@@ -11,13 +11,13 @@ function ViewAll({ href }) {
   );
 }
 
-/** Horizontal bars: project count per status (single hue — it's magnitude). */
-export function ProjectStatus({ data }) {
+/** Horizontal bars: lead count per status (single hue — it's magnitude). */
+export function LeadStatus({ data }) {
   const max = Math.max(1, ...data.map((d) => d.value));
   const total = data.reduce((a, d) => a + d.value, 0);
   return (
     <Card className="h-full">
-      <CardHeader title="Projects by status" description={`${total} projects in total`} action={<ViewAll href="/projects" />} />
+      <CardHeader title="Leads by status" description={`${total} leads in total`} action={<ViewAll href="/leads" />} />
       <ul className="space-y-4 p-4 sm:p-5">
         {data.map((d) => (
           <li key={d.label}>
@@ -30,7 +30,7 @@ export function ProjectStatus({ data }) {
             </div>
           </li>
         ))}
-        {!data.length && <p className="text-sm text-muted-foreground">No projects yet.</p>}
+        {!data.length && <p className="text-sm text-muted-foreground">No leads yet.</p>}
       </ul>
     </Card>
   );
@@ -62,70 +62,36 @@ export function RecentLeads({ leads }) {
   );
 }
 
-export function RecentInvoices({ invoices }) {
+export function RecentBlogs({ blogs }) {
   return (
     <Card className="h-full">
-      <CardHeader title="Recent invoices" action={<ViewAll href="/invoices" />} />
-      {invoices.length ? (
+      <CardHeader title="Latest blog posts" description="Newest first" action={<ViewAll href="/blogs" />} />
+      {blogs.length ? (
         <ul className="divide-y divide-border">
-          {invoices.map((inv) => (
-            <li key={inv._id} className="flex items-center gap-3 px-4 py-3 sm:px-5">
+          {blogs.map((b) => (
+            <li key={b._id} className="flex items-center gap-3 px-4 py-3 sm:px-5">
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium text-foreground">{inv.clientName}</p>
-                <p className="text-xs text-muted-foreground">
-                  {inv.invoiceNumber} · Due {formatDate(inv.dueDate)}
+                <p className="truncate text-sm font-medium text-foreground">{b.title}</p>
+                <p className="truncate text-xs text-muted-foreground">
+                  {[b.category, formatDate(b.createdAt)].filter(Boolean).join(" · ")}
                 </p>
               </div>
-              <div className="flex flex-col items-end gap-1">
-                <span className="text-sm font-medium tabular-nums text-foreground">{formatCurrency(inv.total)}</span>
-                <StatusBadge value={inv.status} />
-              </div>
+              <StatusBadge value={b.isPublished ? "Published" : "Draft"} />
             </li>
           ))}
         </ul>
       ) : (
-        <EmptyState title="No invoices yet" className="py-10" />
-      )}
-    </Card>
-  );
-}
-
-export function ActiveProjects({ projects }) {
-  return (
-    <Card className="h-full">
-      <CardHeader title="Active projects" description="Budget used so far" action={<ViewAll href="/projects" />} />
-      {projects.length ? (
-        <ul className="divide-y divide-border">
-          {projects.map((p) => {
-            const pct = p.budget ? Math.min(100, Math.round(((p.spentAmount || 0) / p.budget) * 100)) : 0;
-            return (
-              <li key={p._id} className="px-4 py-3.5 sm:px-5">
-                <div className="flex items-center justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-medium text-foreground">{p.projectName}</p>
-                    <p className="truncate text-xs text-muted-foreground">{p.clientName} · due {formatDate(p.endDate)}</p>
-                  </div>
-                  <span className="shrink-0 text-sm font-medium tabular-nums text-foreground">{pct}%</span>
-                </div>
-                <div className="mt-2 h-1.5 rounded-full bg-muted">
-                  <div className="h-1.5 rounded-full bg-primary" style={{ width: `${pct}%` }} />
-                </div>
-              </li>
-            );
-          })}
-        </ul>
-      ) : (
-        <EmptyState title="No active projects" className="py-10" />
+        <EmptyState title="No blog posts yet" className="py-10" />
       )}
     </Card>
   );
 }
 
 const QUICK = [
-  { href: "/invoices", label: "New invoice", icon: Receipt },
+  { href: "/content", label: "Edit page content", icon: PanelsTopLeft },
   { href: "/blogs", label: "Write a blog", icon: FileText },
-  { href: "/projects", label: "Add project", icon: FolderKanban },
-  { href: "/employees", label: "Add employee", icon: UserPlus },
+  { href: "/portfolio", label: "Update portfolio", icon: Briefcase },
+  { href: "/services", label: "Edit services", icon: Layers },
 ];
 
 export function QuickActions() {

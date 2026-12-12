@@ -3,77 +3,54 @@ import { http, pickList } from "./http";
 import { delay, mockDb } from "../mock/db";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const sum = (rows, fn) => rows.reduce((acc, r) => acc + (Number(fn(r)) || 0), 0);
+const LEAD_STATUSES = ["New", "Contacted", "Qualified", "Converted", "Lost"];
 
 /** Turns raw collections into everything the dashboard renders. */
-function buildDashboard({ sales, invoices, expenses, projects, contacts, newsletter, employees, blogs }) {
-  const paidInvoices = invoices.filter((i) => i.status === "Paid");
-  const revenueRows = [
-    ...sales.filter((s) => s.status !== "Pending").map((s) => ({ date: s.date || s.createdAt, amount: s.amount })),
-    ...paidInvoices.map((i) => ({ date: i.paymentDate || i.invoiceDate || i.createdAt, amount: i.total })),
-  ];
-  const expenseRows = expenses.map((e) => ({ date: e.date || e.createdAt, amount: e.amount }));
+function buildDashboard({ contacts, newsletter, blogs, jobs }) {
+  const statusOf = (c) => c.status || "New";
 
   // Last 6 calendar months
   const now = new Date();
   const monthly = Array.from({ length: 6 }, (_, idx) => {
     const d = new Date(now.getFullYear(), now.getMonth() - (5 - idx), 1);
-    const inMonth = (row) => {
-      const x = new Date(row.date);
+    const inMonth = (date) => {
+      const x = new Date(date);
       return x.getFullYear() === d.getFullYear() && x.getMonth() === d.getMonth();
     };
     return {
       month: MONTHS[d.getMonth()],
-      revenue: sum(revenueRows.filter(inMonth), (r) => r.amount),
-      expenses: sum(expenseRows.filter(inMonth), (r) => r.amount),
+      leads: contacts.filter((c) => inMonth(c.createdAt)).length,
+      subscribers: newsletter.filter((n) => inMonth(n.subscribedAt || n.createdAt)).length,
     };
   });
 
-  const statusOrder = ["Planning", "In Progress", "On Hold", "Completed", "Cancelled"];
-  const projectStatus = statusOrder
-    .map((label) => ({ label, value: projects.filter((p) => p.status === label).length }))
-    .filter((s) => s.value > 0);
-
   const byDate = (a, b) => new Date(b.createdAt) - new Date(a.createdAt);
-  const pendingInv = invoices.filter((i) => ["Pending", "Sent", "Overdue"].includes(i.status));
-  const thisMonth = monthly[monthly.length - 1];
-  const lastMonth = monthly[monthly.length - 2];
-  const pct = (a, b) => (b ? Math.round(((a - b) / b) * 100) : null);
 
   return {
     kpis: {
-      revenue: sum(revenueRows, (r) => r.amount),
-      revenueChange: pct(thisMonth.revenue, lastMonth.revenue),
-      expenses: sum(expenseRows, (r) => r.amount),
-      activeProjects: projects.filter((p) => p.status === "In Progress").length,
-      totalProjects: projects.length,
       leads: contacts.length,
-      newLeads: contacts.filter((c) => !c.status || c.status === "New").length,
+      newLeads: contacts.filter((c) => statusOf(c) === "New").length,
       subscribers: newsletter.filter((n) => n.isActive !== false).length,
-      pendingInvoices: pendingInv.length,
-      pendingAmount: sum(pendingInv, (i) => i.total),
-      overdueInvoices: invoices.filter((i) => i.status === "Overdue").length,
-      activeEmployees: employees.filter((e) => e.status === "Active").length,
-      totalEmployees: employees.length,
+      totalSubscribers: newsletter.length,
       publishedBlogs: blogs.filter((b) => b.isPublished).length,
+      draftBlogs: blogs.filter((b) => !b.isPublished).length,
+      openJobs: jobs.filter((j) => j.isActive !== false).length,
+      totalJobs: jobs.length,
     },
     monthly,
-    projectStatus,
+    leadStatus: LEAD_STATUSES.map((label) => ({ label, value: contacts.filter((c) => statusOf(c) === label).length })).filter(
+      (s) => s.value > 0
+    ),
     recentLeads: [...contacts].sort(byDate).slice(0, 5),
-    recentInvoices: [...invoices].sort(byDate).slice(0, 5),
-    activeProjectList: projects.filter((p) => p.status === "In Progress").slice(0, 4),
+    recentBlogs: [...blogs].sort(byDate).slice(0, 5),
   };
 }
 
 const COLLECTIONS = {
-  sales: "/sales",
-  invoices: "/invoices",
-  expenses: "/expenses",
-  projects: "/projects",
   contacts: "/contact",
   newsletter: "/newsletter",
-  employees: "/employees",
   blogs: "/blogs",
+  jobs: "/jobs",
 };
 
 export const dashboardService = {

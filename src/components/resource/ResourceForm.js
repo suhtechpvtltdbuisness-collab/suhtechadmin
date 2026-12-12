@@ -39,7 +39,7 @@ export function validate(resource, values) {
 
 /**
  * Config-driven form. Fields come from resource.fields; resource.compute(values)
- * can derive values live (e.g. invoice totals, salary net, slug from title).
+ * can derive values live (e.g. slug from title).
  */
 export function ResourceForm({ resource, initial, formId, onSubmit }) {
   const [values, setValues] = useState(initial);

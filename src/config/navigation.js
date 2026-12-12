@@ -1,4 +1,4 @@
-import { LayoutDashboard, Settings } from "lucide-react";
+import { LayoutDashboard, PanelsTopLeft, Settings } from "lucide-react";
 import { resources } from "./resources";
 
 const item = (href, resourceKey, label) => {
@@ -19,29 +19,13 @@ export const navigation = [
   {
     label: "Website",
     items: [
+      { href: "/content", label: "Page content", icon: PanelsTopLeft },
       item("/blogs", "blogs"),
       item("/portfolio", "portfolio"),
       item("/services", "services"),
       item("/testimonials", "testimonials"),
       item("/jobs", "jobs", "Careers"),
     ],
-  },
-  {
-    label: "Business",
-    items: [
-      item("/projects", "projects"),
-      item("/sales", "sales"),
-      item("/invoices", "invoices"),
-      item("/expenses", "expenses"),
-    ],
-  },
-  {
-    label: "Team",
-    items: [item("/employees", "employees"), item("/payroll", "salaries")],
-  },
-  {
-    label: "Store",
-    items: [item("/orders", "orders"), item("/coupons", "coupons")],
   },
   {
     label: "System",

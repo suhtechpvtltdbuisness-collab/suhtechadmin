@@ -6,17 +6,9 @@
  *   4. Add it to config/navigation.js
  */
 import { blogs } from "./blogs";
-import { coupons } from "./coupons";
-import { employees } from "./employees";
-import { expenses } from "./expenses";
-import { invoices } from "./invoices";
 import { jobs } from "./jobs";
 import { leads } from "./leads";
-import { orders } from "./orders";
 import { portfolio } from "./portfolio";
-import { projects } from "./projects";
-import { salaries } from "./salaries";
-import { sales } from "./sales";
 import { services } from "./services";
 import { subscribers } from "./subscribers";
 import { testimonials } from "./testimonials";
@@ -30,14 +22,6 @@ export const resources = {
   services,
   testimonials,
   jobs,
-  projects,
-  sales,
-  invoices,
-  expenses,
-  employees,
-  salaries,
-  orders,
-  coupons,
   users,
 };
 
