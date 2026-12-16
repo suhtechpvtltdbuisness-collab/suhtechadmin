@@ -65,7 +65,7 @@ function PageForm({ page, dirty, onDraftChange }) {
     }
     setSaving(true);
     try {
-      await cmsService.save(page.key, form);
+      await cmsService.save(page.key, form, page.label);
       // Keep the draft if it was edited again while saving.
       if (drafts.get(page.key) === form) drafts.delete(page.key);
       onDraftChange();

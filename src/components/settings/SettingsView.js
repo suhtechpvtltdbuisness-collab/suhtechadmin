@@ -1,22 +1,19 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Building2, KeyRound, Loader2, TriangleAlert, User } from "lucide-react";
+import { Building2, KeyRound, Loader2, User } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { useToast } from "../../context/ToastContext";
 import { authService } from "../../services/auth.service";
-import { USE_MOCK } from "../../services/config";
 import { settingsService } from "../../services/settings.service";
-import { resetMockDb } from "../../mock/db";
 import { FieldControl } from "../resource/FieldControl";
-import { Avatar, Button, Card, CardBody, CardHeader, ConfirmDialog, FormField, PageHeader } from "../ui";
-import { cn } from "../../utils/format";
+import { Avatar, Button, Card, CardBody, CardHeader, FormField, PageHeader } from "../ui";
+import { cn, getPath, setPath } from "../../utils/format";
 
 const TABS = [
   { id: "profile", label: "Profile", icon: User },
   { id: "security", label: "Security", icon: KeyRound },
   { id: "company", label: "Company & website", icon: Building2 },
-  ...(USE_MOCK ? [{ id: "danger", label: "Demo data", icon: TriangleAlert }] : []),
 ];
 
 function Grid({ children }) {
@@ -98,7 +95,7 @@ function SecurityTab() {
     setSaving(true);
     try {
       await authService.changePassword(form.current, form.next);
-      toast.success("Password changed");
+      toast.success("Password changed. Other sessions were signed out.");
       setForm({ current: "", next: "", confirm: "" });
     } catch (err) {
       setErrors({ current: err.message });
@@ -130,29 +127,31 @@ const COMPANY_SECTIONS = [
   {
     title: "Company",
     fields: [
-      { name: "companyName", label: "Company name" },
+      { name: "siteName", label: "Site name" },
       { name: "tagline", label: "Tagline" },
-      { name: "supportEmail", label: "Support email", type: "email" },
-      { name: "phone", label: "Phone", type: "tel" },
-      { name: "whatsapp", label: "WhatsApp number", type: "tel" },
+      { name: "logo", label: "Logo", type: "image", full: true },
+      { name: "contact.email", label: "Support email", type: "email" },
+      { name: "contact.phone", label: "Phone", type: "tel" },
+      { name: "contact.whatsapp", label: "WhatsApp number", type: "tel" },
       { name: "gstNumber", label: "GST number" },
-      { name: "address", label: "Address", type: "textarea", rows: 2, full: true },
+      { name: "contact.address", label: "Address", type: "textarea", rows: 2, full: true },
     ],
   },
   {
     title: "Social links",
     fields: [
-      { name: "linkedin", label: "LinkedIn", type: "url" },
-      { name: "twitter", label: "X / Twitter", type: "url" },
-      { name: "facebook", label: "Facebook", type: "url" },
-      { name: "instagram", label: "Instagram", type: "url" },
+      { name: "social.linkedin", label: "LinkedIn", type: "url" },
+      { name: "social.twitter", label: "X / Twitter", type: "url" },
+      { name: "social.facebook", label: "Facebook", type: "url" },
+      { name: "social.instagram", label: "Instagram", type: "url" },
     ],
   },
   {
     title: "SEO defaults",
     fields: [
-      { name: "metaTitle", label: "Default meta title", full: true },
-      { name: "metaDescription", label: "Default meta description", type: "textarea", rows: 2, full: true },
+      { name: "seo.metaTitle", label: "Default meta title", full: true },
+      { name: "seo.metaDescription", label: "Default meta description", type: "textarea", rows: 2, full: true },
+      { name: "seo.keywords", label: "Keywords", type: "tags", full: true },
     ],
   },
   {
@@ -185,7 +184,12 @@ function CompanyTab() {
     e.preventDefault();
     setSaving(true);
     try {
-      await settingsService.save(form);
+      // Send only the fields shown here; the API deep-merges them.
+      const body = COMPANY_SECTIONS.flatMap((s) => s.fields).reduce((out, f) => {
+        const v = getPath(form, f.name);
+        return v === undefined ? out : setPath(out, f.name, v);
+      }, {});
+      setForm(await settingsService.save(body));
       toast.success("Settings saved");
     } catch (err) {
       toast.error(err.message);
@@ -205,8 +209,8 @@ function CompanyTab() {
                 <Field
                   key={f.name}
                   field={f}
-                  value={form[f.name]}
-                  onChange={(v) => setForm({ ...form, [f.name]: v })}
+                  value={getPath(form, f.name)}
+                  onChange={(v) => setForm((prev) => setPath(prev, f.name, v))}
                   className={f.full || f.type === "switch" || f.type === "textarea" ? "sm:col-span-2" : undefined}
                 />
               ))}
@@ -218,29 +222,6 @@ function CompanyTab() {
         <Button type="submit" size="lg" loading={saving} className="shadow-lg">Save settings</Button>
       </div>
     </form>
-  );
-}
-
-function DangerTab() {
-  const [confirm, setConfirm] = useState(false);
-  return (
-    <Card className="border-red-300/60 dark:border-red-500/30">
-      <CardHeader title="Reset demo data" description="Restore every module to the original sample data. Changes you made in demo mode will be lost." />
-      <CardBody>
-        <Button variant="danger" onClick={() => setConfirm(true)}>Reset demo data</Button>
-      </CardBody>
-      <ConfirmDialog
-        open={confirm}
-        onClose={() => setConfirm(false)}
-        onConfirm={() => {
-          resetMockDb();
-          window.location.href = "/";
-        }}
-        title="Reset all demo data?"
-        message="All records you created or edited in demo mode will be replaced with the sample data."
-        confirmLabel="Reset"
-      />
-    </Card>
   );
 }
 
@@ -269,7 +250,6 @@ export function SettingsView() {
           {tab === "profile" && <ProfileTab />}
           {tab === "security" && <SecurityTab />}
           {tab === "company" && <CompanyTab />}
-          {tab === "danger" && <DangerTab />}
         </div>
       </div>
     </>

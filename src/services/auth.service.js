@@ -1,12 +1,10 @@
-import { MOCK_CREDENTIALS, TOKEN_STORAGE_KEY, USE_MOCK, USER_STORAGE_KEY } from "./config";
+import { TOKEN_STORAGE_KEY, USER_STORAGE_KEY } from "./config";
 import { http } from "./http";
-import { delay, mockDb } from "../mock/db";
 
-const MOCK_USER = { id: "admin-1", name: "Yuvraj Singh", email: MOCK_CREDENTIALS.email, role: "admin" };
-
-function persist(token, user) {
-  localStorage.setItem(TOKEN_STORAGE_KEY, token);
+function persist(user, token) {
+  if (token) localStorage.setItem(TOKEN_STORAGE_KEY, token);
   localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(user));
+  return user;
 }
 
 export const authService = {
@@ -21,62 +19,36 @@ export const authService = {
     }
   },
 
-  /** POST /auth/login → { token, user } */
   async login(email, password) {
-    if (USE_MOCK) {
-      await delay(600);
-      const stored = mockDb.getObject("credentials", MOCK_CREDENTIALS);
-      if (email.toLowerCase() !== stored.email || password !== stored.password) {
-        throw new Error("Invalid email or password");
-      }
-      const user = mockDb.getObject("profile", MOCK_USER);
-      persist("mock-token", user);
-      return user;
-    }
-    const data = await http("/auth/login", { method: "POST", body: { email, password } });
-    if (data.user?.role !== "admin") throw new Error("Only admins can access this panel");
-    persist(data.token, data.user);
-    return data.user;
+    const data = await http("/admin/auth/login", { method: "POST", body: { email, password } });
+    return persist(data.admin, data.token);
   },
 
-  /** GET /auth/me — validates the token on load. */
+  /** Validates the stored token on page load. */
   async me() {
-    if (USE_MOCK) return this.getStoredUser();
-    const data = await http("/auth/me");
-    return data.user || data;
+    return persist(await http("/admin/auth/me"));
   },
 
-  /** POST /auth/change-password */
+  async updateProfile({ name, email }) {
+    return persist(await http("/admin/auth/me", { method: "PUT", body: { name, email } }));
+  },
+
+  /** Revokes all old tokens; the API returns a fresh one which must be kept. */
   async changePassword(currentPassword, newPassword) {
-    if (USE_MOCK) {
-      await delay();
-      const stored = mockDb.getObject("credentials", MOCK_CREDENTIALS);
-      if (currentPassword !== stored.password) throw new Error("Current password is incorrect");
-      mockDb.setObject("credentials", { ...stored, password: newPassword });
-      return true;
-    }
-    await http("/auth/change-password", { method: "POST", body: { currentPassword, newPassword } });
-    return true;
+    const data = await http("/admin/auth/change-password", { method: "PUT", body: { currentPassword, newPassword } });
+    localStorage.setItem(TOKEN_STORAGE_KEY, data.token);
   },
 
-  /** Profile update (mock only for now — add a PUT /auth/me route when ready). */
-  async updateProfile(profile) {
-    if (USE_MOCK) {
-      await delay();
-      const user = { ...this.getStoredUser(), ...profile };
-      mockDb.setObject("profile", user);
-      const creds = mockDb.getObject("credentials", MOCK_CREDENTIALS);
-      mockDb.setObject("credentials", { ...creds, email: String(user.email).toLowerCase() });
-      localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(user));
-      return user;
+  /** Server-side logout revokes every token of this admin (all devices). */
+  async logout() {
+    try {
+      await http("/admin/auth/logout", { method: "POST" });
+    } finally {
+      this.clear();
     }
-    const data = await http("/auth/me", { method: "PUT", body: profile });
-    const user = data.user || data;
-    localStorage.setItem(USER_STORAGE_KEY, JSON.stringify(user));
-    return user;
   },
 
-  logout() {
+  clear() {
     localStorage.removeItem(TOKEN_STORAGE_KEY);
     localStorage.removeItem(USER_STORAGE_KEY);
   },

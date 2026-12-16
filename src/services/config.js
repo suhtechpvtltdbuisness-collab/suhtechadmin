@@ -1,26 +1,24 @@
-/**
- * Admin app configuration (set in .env.local — see .env.example).
- *
- * Mock mode (default): all data lives in the browser (localStorage), so every
- * screen works without a backend.
- *
- * Real API: set NEXT_PUBLIC_USE_MOCK=false and point NEXT_PUBLIC_API_URL at the
- * website's API (e.g. http://localhost:3000/api locally, https://www.suhtech.top/api in production).
- */
-export const USE_MOCK = process.env.NEXT_PUBLIC_USE_MOCK !== "false";
+/** Admin app configuration (set in .env.local — see .env.example). */
+export const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL || "https://api.suhtech.top/api/v1").replace(/\/$/, "");
 
-export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000/api";
+/** Origin that serves uploaded files (/uploads/...). */
+export const API_ORIGIN = new URL(API_BASE_URL).origin;
 
 export const WEBSITE_URL = process.env.NEXT_PUBLIC_WEBSITE_URL || "https://www.suhtech.top";
 
 export const TOKEN_STORAGE_KEY = "suh_admin_token";
 export const USER_STORAGE_KEY = "suh_admin_user";
 
-/** Simulated network latency for mock mode (ms). */
-export const MOCK_LATENCY = 350;
-
-/** Demo credentials shown on the login screen in mock mode. */
-export const MOCK_CREDENTIALS = {
-  email: "admin@suhtech.in",
-  password: "admin123",
-};
+/**
+ * Turns a stored image value into a loadable URL.
+ * The server currently returns "http://localhost:5000/uploads/..." from uploads
+ * (its public URL setting is wrong), so those are re-pointed at the API origin.
+ */
+export function assetUrl(value) {
+  if (!value || typeof value !== "string") return value;
+  const local = value.match(/^https?:\/\/localhost(:\d+)?(\/uploads\/.*)$/);
+  if (local) return `${API_ORIGIN}${local[2]}`;
+  if (value.startsWith("/uploads/")) return `${API_ORIGIN}${value}`;
+  if (value.startsWith("/")) return `${WEBSITE_URL}${value}`;
+  return value;
+}

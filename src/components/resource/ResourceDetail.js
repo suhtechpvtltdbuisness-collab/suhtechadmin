@@ -1,6 +1,7 @@
 "use client";
 
 import { Badge, StatusBadge } from "../ui";
+import { assetUrl } from "../../services/config";
 import { cn, formatCurrency, formatDate, getPath } from "../../utils/format";
 
 function DetailValue({ field, value }) {
@@ -28,7 +29,13 @@ function DetailValue({ field, value }) {
       ) : empty;
     case "image":
       // eslint-disable-next-line @next/next/no-img-element
-      return <img src={value} alt="" className="max-h-48 rounded-lg border border-border object-cover" />;
+      return <img src={assetUrl(value)} alt="" className="max-h-48 rounded-lg border border-border object-cover" />;
+    case "asset":
+      return (
+        <a href={assetUrl(value)} target="_blank" rel="noreferrer" className="break-all text-primary hover:underline">
+          {assetUrl(value)}
+        </a>
+      );
     case "url":
       return (
         <a href={value} target="_blank" rel="noreferrer" className="break-all text-primary hover:underline">
@@ -54,7 +61,7 @@ function DetailValue({ field, value }) {
                 <tr key={i}>
                   {field.fields.map((f) => (
                     <td key={f.name} className="px-3 py-2">
-                      {f.type === "currency" ? formatCurrency(row[f.name]) : String(row[f.name] ?? "—")}
+                      {f.type === "currency" ? formatCurrency(row[f.name]) : Array.isArray(row[f.name]) ? row[f.name].map((x) => x.title).join(", ") || "—" : String(row[f.name] ?? "—")}
                     </td>
                   ))}
                 </tr>

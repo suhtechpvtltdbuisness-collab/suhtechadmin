@@ -100,7 +100,7 @@ export function DataTable({
   columns,
   rows,
   loading,
-  rowKey = "_id",
+  rowKey = "id",
   sort,
   onSort,
   selected,

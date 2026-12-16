@@ -1,10 +1,10 @@
 import { API_BASE_URL, TOKEN_STORAGE_KEY } from "./config";
 
 export class ApiError extends Error {
-  constructor(message, status, data) {
+  constructor(message, status, errors) {
     super(message);
     this.status = status;
-    this.data = data;
+    this.errors = errors;
   }
 }
 
@@ -14,62 +14,42 @@ function getToken() {
 }
 
 /**
- * Thin fetch wrapper used by every admin service.
- * Adds base URL, JSON headers and the Bearer token; throws ApiError on failure.
+ * Fetch wrapper used by every service. Adds the base URL and Bearer token,
+ * unwraps the API envelope { success, message, data } and returns `data`.
+ * Validation errors (422) are folded into the thrown message.
  */
-export async function http(path, { method = "GET", body, params, headers = {} } = {}) {
-  const url = new URL(`${API_BASE_URL}${path}`, typeof window !== "undefined" ? window.location.origin : "http://localhost");
-  if (params) {
-    Object.entries(params).forEach(([k, v]) => {
-      if (v !== undefined && v !== null && v !== "") url.searchParams.set(k, v);
-    });
-  }
-
-  const token = getToken();
-  const res = await fetch(url.toString(), {
-    method,
-    headers: {
-      "Content-Type": "application/json",
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...headers,
-    },
-    body: body ? JSON.stringify(body) : undefined,
+export async function http(path, { method = "GET", body, params } = {}) {
+  const url = new URL(`${API_BASE_URL}${path}`);
+  Object.entries(params || {}).forEach(([k, v]) => {
+    if (v !== undefined && v !== null && v !== "") url.searchParams.set(k, v);
   });
 
-  let data = null;
+  const token = getToken();
+  const isForm = typeof FormData !== "undefined" && body instanceof FormData;
+  let res;
   try {
-    data = await res.json();
+    res = await fetch(url, {
+      method,
+      headers: {
+        // The browser sets the multipart boundary itself for FormData.
+        ...(body && !isForm ? { "Content-Type": "application/json" } : {}),
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      body: isForm ? body : body ? JSON.stringify(body) : undefined,
+    });
   } catch {
-    data = null;
+    throw new ApiError("Can't reach the server. Check your connection and that this site is allowed by the API (CORS).", 0);
   }
 
-  if (!res.ok || data?.success === false) {
-    if (res.status === 401 && typeof window !== "undefined") {
+  const json = await res.json().catch(() => null);
+
+  if (!res.ok || json?.success === false) {
+    if (res.status === 401 && token && path !== "/admin/auth/login" && typeof window !== "undefined") {
       window.dispatchEvent(new Event("admin:unauthorized"));
     }
-    throw new ApiError(data?.message || data?.error || `Request failed (${res.status})`, res.status, data);
+    const details = json?.errors?.map((e) => e.message).join(", ");
+    const message = details ? `${json.message}: ${details}` : json?.message || `Request failed (${res.status})`;
+    throw new ApiError(message, res.status, json?.errors);
   }
-  return data;
-}
-
-/**
- * The existing API returns shapes like { success, blogs: [...] } or { success, blog: {...} }.
- * These helpers pull out the payload regardless of the key name.
- */
-export function pickList(data, key) {
-  if (Array.isArray(data)) return data;
-  if (key && Array.isArray(data?.[key])) return data[key];
-  if (Array.isArray(data?.data)) return data.data;
-  if (Array.isArray(data?.items)) return data.items;
-  const firstArray = Object.values(data || {}).find(Array.isArray);
-  return firstArray || [];
-}
-
-export function pickItem(data, key) {
-  if (key && data?.[key]) return data[key];
-  if (data?.data && !Array.isArray(data.data)) return data.data;
-  const firstObject = Object.entries(data || {}).find(
-    ([k, v]) => k !== "success" && v && typeof v === "object" && !Array.isArray(v)
-  );
-  return firstObject ? firstObject[1] : data;
+  return json?.data;
 }

@@ -21,9 +21,11 @@ export function AuthProvider({ children }) {
       }
       try {
         const fresh = await authService.me();
-        if (!cancelled) setUser(fresh || stored);
-      } catch {
-        authService.logout();
+        if (!cancelled) setUser(fresh);
+      } catch (e) {
+        // Keep the session through network hiccups; only a rejected token ends it.
+        if (e.status === 401) authService.clear();
+        else if (!cancelled) setUser(stored);
       } finally {
         if (!cancelled) setLoading(false);
       }
@@ -33,18 +35,25 @@ export function AuthProvider({ children }) {
     };
   }, []);
 
-  const logout = useCallback(() => {
-    authService.logout();
+  const toLogin = useCallback(() => {
     setUser(null);
     router.replace("/login");
   }, [router]);
 
-  // Any 401 from the API logs the admin out.
+  const logout = useCallback(async () => {
+    await authService.logout().catch(() => {});
+    toLogin();
+  }, [toLogin]);
+
+  // Any 401 from the API (expired or revoked token) ends the session.
   useEffect(() => {
-    const onUnauthorized = () => logout();
+    const onUnauthorized = () => {
+      authService.clear();
+      toLogin();
+    };
     window.addEventListener("admin:unauthorized", onUnauthorized);
     return () => window.removeEventListener("admin:unauthorized", onUnauthorized);
-  }, [logout]);
+  }, [toLogin]);
 
   const login = useCallback(async (email, password) => {
     const u = await authService.login(email, password);

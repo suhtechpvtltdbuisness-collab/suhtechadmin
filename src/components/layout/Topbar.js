@@ -5,7 +5,6 @@ import { useEffect, useRef, useState } from "react";
 import { useTheme } from "next-themes";
 import { ChevronDown, LogOut, Menu, Monitor, Moon, Search, Settings, Sun } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
-import { USE_MOCK } from "../../services/config";
 import { Avatar } from "../ui";
 import { cn } from "../../utils/format";
 
@@ -100,14 +99,6 @@ export function Topbar({ onMenu, onSearch }) {
       </button>
 
       <div className="ml-auto flex items-center gap-1 sm:gap-2">
-        {USE_MOCK && (
-          <span
-            className="hidden rounded-full bg-amber-100 px-2.5 py-1 text-xs font-medium text-amber-800 dark:bg-amber-500/15 dark:text-amber-300 sm:inline"
-            title="Data is stored in this browser. Set NEXT_PUBLIC_USE_MOCK=false to use the real API."
-          >
-            Demo data
-          </span>
-        )}
         <ThemeToggle />
         <UserMenu />
       </div>

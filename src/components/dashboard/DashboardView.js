@@ -36,7 +36,7 @@ export function DashboardView() {
     load();
   }, [load]);
 
-  const k = data?.kpis;
+  const c = data?.content;
 
   return (
     <>
@@ -57,38 +57,17 @@ export function DashboardView() {
       ) : (
         <div className="space-y-6">
           <div className="grid grid-cols-1 gap-3 min-[420px]:grid-cols-2 xl:grid-cols-4 sm:gap-4">
-            <KpiCard loading={!data} label="Leads" value={k?.leads} hint={k && `${k.newLeads} new`} icon={Inbox} href="/leads" />
-            <KpiCard
-              loading={!data}
-              label="Subscribers"
-              value={k?.subscribers}
-              hint={k && `active · ${k.totalSubscribers} total`}
-              icon={Mail}
-              href="/subscribers"
-            />
-            <KpiCard
-              loading={!data}
-              label="Published blogs"
-              value={k?.publishedBlogs}
-              hint={k && `${k.draftBlogs} in draft`}
-              icon={FileText}
-              href="/blogs"
-            />
-            <KpiCard
-              loading={!data}
-              label="Open jobs"
-              value={k?.openJobs}
-              hint={k && `${k.totalJobs} total`}
-              icon={GraduationCap}
-              href="/jobs"
-            />
+            <KpiCard loading={!data} label="Leads" value={data?.leads.total} hint={data && `${data.leads.new} new · ${data.leads.unread} unread`} icon={Inbox} href="/leads" />
+            <KpiCard loading={!data} label="Subscribers" value={c?.subscribers.active} hint={c && `active · ${c.subscribers.total} total`} icon={Mail} href="/subscribers" />
+            <KpiCard loading={!data} label="Published blogs" value={c?.blogs.active} hint={c && `${c.blogs.inactive} in draft`} icon={FileText} href="/blogs" />
+            <KpiCard loading={!data} label="Open jobs" value={c?.jobs.active} hint={c && `${c.jobs.total} total`} icon={GraduationCap} href="/jobs" />
           </div>
 
           <QuickActions />
 
           <div className="grid grid-cols-1 gap-4 xl:grid-cols-3">
             <Card className="xl:col-span-2">
-              <CardHeader title="New leads and subscribers" description="Last 6 months" />
+              <CardHeader title="New leads" description="Last 6 months" />
               <CardBody>{data ? <GrowthChart data={data.monthly} /> : <Skeleton className="h-[290px] w-full" />}</CardBody>
             </Card>
             {data ? <LeadStatus data={data.leadStatus} /> : <Skeleton className="h-80 rounded-2xl" />}

@@ -20,16 +20,20 @@ export const navigation = [
     label: "Website",
     items: [
       { href: "/content", label: "Page content", icon: PanelsTopLeft },
+      item("/heroes", "heroes"),
+      item("/pages", "pages"),
       item("/blogs", "blogs"),
       item("/portfolio", "portfolio"),
       item("/services", "services"),
       item("/testimonials", "testimonials"),
+      item("/faqs", "faqs"),
       item("/jobs", "jobs", "Careers"),
+      item("/media", "media"),
     ],
   },
   {
     label: "System",
-    items: [item("/users", "users"), { href: "/settings", label: "Settings", icon: Settings }],
+    items: [{ href: "/settings", label: "Settings", icon: Settings }],
   },
 ];
 

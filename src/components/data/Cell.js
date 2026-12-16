@@ -2,6 +2,7 @@
 
 import { Star } from "lucide-react";
 import { Avatar, Badge, StatusBadge, Switch } from "../ui";
+import { assetUrl } from "../../services/config";
 import { cn, formatCurrency, formatDate, formatNumber, formatRelative, getPath } from "../../utils/format";
 
 /**
@@ -15,7 +16,7 @@ export function Cell({ column, row, onToggle }) {
   switch (column.type) {
     case "primary": {
       const subtitle = column.subtitle ? (typeof column.subtitle === "function" ? column.subtitle(row) : getPath(row, column.subtitle)) : null;
-      const image = column.image ? getPath(row, column.image) : null;
+      const image = column.image ? assetUrl(typeof column.image === "function" ? column.image(row) : getPath(row, column.image)) : null;
       return (
         <div className="flex min-w-0 items-center gap-3">
           {column.avatar && <Avatar name={String(value || "")} size="sm" />}
@@ -52,6 +53,8 @@ export function Cell({ column, row, onToggle }) {
       return <span className="whitespace-nowrap font-medium tabular-nums text-foreground">{formatCurrency(value)}</span>;
     case "number":
       return <span className="tabular-nums">{formatNumber(value)}</span>;
+    case "bytes":
+      return <span className="whitespace-nowrap tabular-nums">{value >= 1048576 ? `${(value / 1048576).toFixed(1)} MB` : `${Math.max(1, Math.round(value / 1024))} KB`}</span>;
     case "rating":
       return (
         <span className="flex items-center gap-0.5" aria-label={`${value} out of 5`}>

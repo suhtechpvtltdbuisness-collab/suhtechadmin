@@ -27,7 +27,7 @@ export function initialValues(resource, record) {
 export function validate(resource, values) {
   const errors = {};
   resource.fields.forEach((f) => {
-    if (f.type === "section" || (f.showIf && !f.showIf(values))) return;
+    if (f.type === "section" || f.readOnly || (f.showIf && !f.showIf(values))) return;
     const v = getPath(values, f.name);
     if (f.required && isEmpty(v)) errors[f.name] = `${f.label} is required`;
     else if (f.type === "email" && v && !EMAIL_RE.test(v)) errors[f.name] = "Enter a valid email";

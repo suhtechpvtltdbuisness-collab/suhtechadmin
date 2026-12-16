@@ -32,6 +32,8 @@ export function useResource(resource, { pageSize: initialPageSize = 10 } = {}) {
     try {
       const res = await service.list({ search: debouncedSearch, filters, sort, page, pageSize });
       if (current !== requestId.current) return;
+      // The last record of a page was deleted: step back instead of showing an empty page.
+      if (!res.items.length && page > 1) return setPage(page - 1);
       setItems(res.items);
       setTotal(res.total);
     } catch (e) {
@@ -73,6 +75,11 @@ export function useResource(resource, { pageSize: initialPageSize = 10 } = {}) {
     return row;
   }, [service, load]);
 
+  const setStatus = useCallback(async (id, data) => {
+    await service.setStatus(id, data);
+    await load();
+  }, [service, load]);
+
   const remove = useCallback(async (ids) => {
     await service.remove(ids);
     await load();
@@ -98,6 +105,7 @@ export function useResource(resource, { pageSize: initialPageSize = 10 } = {}) {
     setPageSize,
     create,
     update,
+    setStatus,
     remove,
   };
 }

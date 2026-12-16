@@ -43,7 +43,7 @@ export function RecentLeads({ leads }) {
       {leads.length ? (
         <ul className="divide-y divide-border">
           {leads.map((l) => (
-            <li key={l._id} className="flex items-start gap-3 px-4 py-3 sm:px-5">
+            <li key={l.id} className="flex items-start gap-3 px-4 py-3 sm:px-5">
               <Avatar name={l.name} size="sm" />
               <div className="min-w-0 flex-1">
                 <div className="flex items-center justify-between gap-2">
@@ -69,14 +69,14 @@ export function RecentBlogs({ blogs }) {
       {blogs.length ? (
         <ul className="divide-y divide-border">
           {blogs.map((b) => (
-            <li key={b._id} className="flex items-center gap-3 px-4 py-3 sm:px-5">
+            <li key={b.id} className="flex items-center gap-3 px-4 py-3 sm:px-5">
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium text-foreground">{b.title}</p>
                 <p className="truncate text-xs text-muted-foreground">
                   {[b.category, formatDate(b.createdAt)].filter(Boolean).join(" · ")}
                 </p>
               </div>
-              <StatusBadge value={b.isPublished ? "Published" : "Draft"} />
+              <StatusBadge value={b.isActive ? "Published" : "Draft"} />
             </li>
           ))}
         </ul>

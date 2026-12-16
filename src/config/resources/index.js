@@ -6,24 +6,18 @@
  *   4. Add it to config/navigation.js
  */
 import { blogs } from "./blogs";
+import { faqs } from "./faqs";
+import { heroes } from "./heroes";
 import { jobs } from "./jobs";
 import { leads } from "./leads";
+import { media } from "./media";
+import { pages } from "./pages";
 import { portfolio } from "./portfolio";
 import { services } from "./services";
 import { subscribers } from "./subscribers";
 import { testimonials } from "./testimonials";
-import { users } from "./users";
 
-export const resources = {
-  leads,
-  subscribers,
-  blogs,
-  portfolio,
-  services,
-  testimonials,
-  jobs,
-  users,
-};
+export const resources = { leads, subscribers, heroes, pages, blogs, portfolio, services, testimonials, faqs, jobs, media };
 
 export function getResource(name) {
   const r = resources[name];

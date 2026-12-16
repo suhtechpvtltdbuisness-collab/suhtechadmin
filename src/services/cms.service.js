@@ -1,6 +1,4 @@
-import { USE_MOCK } from "./config";
 import { http } from "./http";
-import { delay, mockDb } from "../mock/db";
 import { cmsDefaults } from "../config/cms";
 
 /** Merge saved content over defaults (arrays are replaced, objects merged). */
@@ -14,24 +12,24 @@ function merge(base, saved) {
   return saved === undefined ? base : saved;
 }
 
-/** Website page content. Real API: GET/PUT /cms/:page → { content } */
+async function findPage(slug) {
+  const data = await http("/admin/pages", { params: { search: slug, limit: 100 } });
+  return data.items.find((p) => p.slug === slug);
+}
+
+/**
+ * Website page content lives in the API's Pages module: one page per editor tab
+ * (slug = "home", "about", ...) with the fields stored in its `content` object.
+ * The website reads it from GET /public/pages/:slug.
+ */
 export const cmsService = {
-  async get(page) {
-    const defaults = structuredClone(cmsDefaults[page] || {});
-    if (USE_MOCK) {
-      await delay(200);
-      return merge(defaults, mockDb.getObject(`cms:${page}`, {}));
-    }
-    const data = await http(`/cms/${page}`);
-    return merge(defaults, data.content || data);
+  async get(slug) {
+    const page = await findPage(slug);
+    return merge(structuredClone(cmsDefaults[slug] || {}), page?.content || {});
   },
-  async save(page, content) {
-    if (USE_MOCK) {
-      await delay();
-      mockDb.setObject(`cms:${page}`, content);
-      return content;
-    }
-    const data = await http(`/cms/${page}`, { method: "PUT", body: { content } });
-    return data.content || content;
+  async save(slug, content, label) {
+    const page = await findPage(slug);
+    if (page) await http(`/admin/pages/${page.id}`, { method: "PUT", body: { content } });
+    else await http("/admin/pages", { method: "POST", body: { title: label, slug, content, isActive: true } });
   },
 };

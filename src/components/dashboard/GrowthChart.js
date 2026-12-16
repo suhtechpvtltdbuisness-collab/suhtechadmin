@@ -3,10 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import { cn, formatNumber } from "../../utils/format";
 
-// Categorical slots 1 & 2 from the validated reference palette (light / dark steps).
+// Categorical slot 1 from the validated reference palette (light / dark steps).
 const SERIES = [
   { key: "leads", label: "Leads", swatch: "bg-[#257de0] dark:bg-[#338ced]", fill: "fill-[#257de0] dark:fill-[#338ced]" },
-  { key: "subscribers", label: "Subscribers", swatch: "bg-[#f47230] dark:bg-[#e76624]", fill: "fill-[#f47230] dark:fill-[#e76624]" },
 ];
 
 function useWidth() {
@@ -29,7 +28,7 @@ function niceMax(v) {
   return step * pow * 4;
 }
 
-/** Grouped bars: new leads and subscribers per month, with hover tooltip and a table fallback. */
+/** Bars: new leads per month, with hover tooltip and a table fallback. */
 export function GrowthChart({ data }) {
   const [ref, width] = useWidth();
   const [hover, setHover] = useState(null);
@@ -37,10 +36,10 @@ export function GrowthChart({ data }) {
   const pad = { top: 12, right: 8, bottom: 28, left: 36 };
   const innerW = Math.max(0, width - pad.left - pad.right);
   const innerH = height - pad.top - pad.bottom;
-  const max = niceMax(Math.max(...data.flatMap((d) => [d.leads, d.subscribers]), 0));
+  const max = niceMax(Math.max(...data.map((d) => d.leads), 0));
   const ticks = [0, 0.25, 0.5, 0.75, 1].map((t) => t * max);
   const band = data.length ? innerW / data.length : 0;
-  const barW = Math.max(4, Math.min(28, (band * 0.6 - 2) / 2));
+  const barW = Math.max(4, Math.min(36, band * 0.5));
   const y = (v) => pad.top + innerH - (v / max) * innerH;
 
   // Bar with 4px rounded top, square at the baseline.
@@ -63,7 +62,7 @@ export function GrowthChart({ data }) {
       </div>
       <div ref={ref} className="relative w-full" style={{ height }}>
         {width > 0 && (
-          <svg width={width} height={height} role="img" aria-label="New leads and subscribers per month for the last six months">
+          <svg width={width} height={height} role="img" aria-label="New leads per month for the last six months">
             {ticks.map((t) => (
               <g key={t}>
                 <line x1={pad.left} x2={width - pad.right} y1={y(t)} y2={y(t)} className="stroke-border" strokeDasharray={t === 0 ? undefined : "3 3"} />
@@ -74,12 +73,10 @@ export function GrowthChart({ data }) {
             ))}
             {data.map((d, i) => {
               const cx = pad.left + band * i + band / 2;
-              const x0 = cx - barW - 1;
               return (
                 <g key={d.month}>
                   {hover === i && <rect x={pad.left + band * i} y={pad.top} width={band} height={innerH} className="fill-muted/60" />}
-                  <path d={barPath(x0, d.leads)} className={SERIES[0].fill} />
-                  <path d={barPath(cx + 1, d.subscribers)} className={SERIES[1].fill} />
+                  <path d={barPath(cx - barW / 2, d.leads)} className={SERIES[0].fill} />
                   <text x={cx} y={height - 8} textAnchor="middle" className="fill-muted-foreground text-[11px]">
                     {d.month}
                   </text>
@@ -120,13 +117,13 @@ export function GrowthChart({ data }) {
       </div>
       {/* Screen-reader table */}
       <table className="sr-only">
-        <caption>New leads and subscribers by month</caption>
+        <caption>New leads by month</caption>
         <thead>
-          <tr><th>Month</th><th>Leads</th><th>Subscribers</th></tr>
+          <tr><th>Month</th><th>Leads</th></tr>
         </thead>
         <tbody>
           {data.map((d) => (
-            <tr key={d.month}><td>{d.month}</td><td>{d.leads}</td><td>{d.subscribers}</td></tr>
+            <tr key={d.month}><td>{d.month}</td><td>{d.leads}</td></tr>
           ))}
         </tbody>
       </table>

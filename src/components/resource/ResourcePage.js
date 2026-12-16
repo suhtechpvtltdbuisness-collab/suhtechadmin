@@ -9,14 +9,29 @@ import { DataTable } from "../data/DataTable";
 import { Pagination } from "../data/Pagination";
 import { ResourceDetail } from "./ResourceDetail";
 import { initialValues, ResourceForm } from "./ResourceForm";
+import { UploadButton } from "./UploadButton";
 import { Button, Card, ConfirmDialog, Drawer, EmptyState, ErrorState, Input, PageHeader, Select } from "../ui";
-import { cn, exportCsv, getPath } from "../../utils/format";
+import { cn, exportCsv, getPath, setPath } from "../../utils/format";
 
-const STRIP = ["_id", "__v", "createdAt", "updatedAt"];
-const toPayload = (resource, values) => {
-  const out = Object.fromEntries(Object.entries(values).filter(([k]) => !STRIP.includes(k)));
-  return resource.toPayload ? resource.toPayload(out) : out;
-};
+/**
+ * Request body built from the form fields only, so server-managed values
+ * (id, views, timestamps) are never sent back. Blank emails, dates and numbers
+ * are omitted on create and sent as null on edit (the API rejects "").
+ */
+function toPayload(resource, values, isEdit) {
+  let out = {};
+  resource.fields.forEach((f) => {
+    if (f.type === "section" || f.readOnly) return;
+    let v = getPath(values, f.name);
+    if (v === undefined) return;
+    if (v === "" || v === null) {
+      if (!isEdit) return;
+      if (["email", "date", "number"].includes(f.type)) v = null;
+    }
+    out = setPath(out, f.name, v);
+  });
+  return out;
+}
 
 function SummaryCards({ items }) {
   if (!items?.length) return null;
@@ -70,9 +85,9 @@ export function ResourcePage({ resource: resourceKey }) {
   const handleSave = async (values) => {
     setBusy(true);
     try {
-      const payload = toPayload(resource, values);
+      const payload = toPayload(resource, values, formState.mode === "edit");
       if (formState.mode === "edit") {
-        await list.update(formState.record._id, payload);
+        await list.update(formState.record.id, payload);
         toast.success(`${resource.singular} updated`);
       } else {
         await list.create(payload);
@@ -105,7 +120,7 @@ export function ResourcePage({ resource: resourceKey }) {
 
   const handleToggle = async (row, key, value) => {
     try {
-      await list.update(row._id, { [key]: value });
+      await list.setStatus(row.id, { [key]: value });
       toast.success("Updated");
       refreshSummary();
     } catch (e) {
@@ -137,6 +152,14 @@ export function ResourcePage({ resource: resourceKey }) {
             <Button variant="outline" onClick={handleExport}>
               <Download /> <span className="hidden sm:inline">Export</span>
             </Button>
+            {resource.upload && (
+              <UploadButton
+                onUploaded={() => {
+                  list.reload();
+                  refreshSummary();
+                }}
+              />
+            )}
             {canCreate && (
               <Button onClick={() => setFormState({ mode: "create" })}>
                 <Plus /> {resource.createLabel || `Add ${resource.singular}`}
@@ -239,8 +262,8 @@ export function ResourcePage({ resource: resourceKey }) {
             onRowClick={(row) => setViewing(row)}
             onView={(row) => setViewing(row)}
             onEdit={canEdit ? (row) => setFormState({ mode: "edit", record: row }) : undefined}
-            onDelete={canDelete ? (row) => setDeleting([row._id]) : undefined}
-            onToggle={canEdit ? handleToggle : undefined}
+            onDelete={canDelete ? (row) => setDeleting([row.id]) : undefined}
+            onToggle={handleToggle}
             pageSize={list.pageSize}
             empty={
               <EmptyState
@@ -289,7 +312,7 @@ export function ResourcePage({ resource: resourceKey }) {
       >
         {formState && (
           <ResourceForm
-            key={formState.record?._id || "new"}
+            key={formState.record?.id || "new"}
             resource={resource}
             formId={formId}
             initial={initialValues(resource, formState.record)}
@@ -309,7 +332,7 @@ export function ResourcePage({ resource: resourceKey }) {
           viewing && (
             <>
               {canDelete && (
-                <Button variant="danger-ghost" className={cn("sm:mr-auto")} onClick={() => setDeleting([viewing._id])}>
+                <Button variant="danger-ghost" className={cn("sm:mr-auto")} onClick={() => setDeleting([viewing.id])}>
                   <Trash2 /> Delete
                 </Button>
               )}

@@ -2,9 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { AlertCircle, ArrowRight, CheckCircle2, Lock, Mail, ShieldCheck, Sparkles, TrendingUp, Zap } from "lucide-react";
+import { AlertCircle, ArrowRight, CheckCircle2, Lock, Mail, ShieldCheck, Sparkles, TrendingUp, } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
-import { MOCK_CREDENTIALS, USE_MOCK } from "../../services/config";
 import { Avatar, Button, FormField, Input, Logo } from "../ui";
 import { FieldControl } from "../resource/FieldControl";
 
@@ -222,29 +221,6 @@ export function LoginView() {
               </span>
               <h2 className="mt-5 text-2xl font-semibold tracking-tight text-foreground">Welcome back</h2>
               <p className="mt-1 text-sm text-muted-foreground">Sign in to manage SUH Tech.</p>
-
-              {USE_MOCK && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setEmail(MOCK_CREDENTIALS.email);
-                    setPassword(MOCK_CREDENTIALS.password);
-                    setError("");
-                  }}
-                  className="group mt-6 flex w-full items-center gap-3 rounded-2xl border border-dashed border-primary/40 bg-primary/5 p-3 text-left transition-colors hover:bg-primary/10"
-                >
-                  <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-primary/15 text-primary">
-                    <Zap className="size-4" />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-medium text-foreground">Use demo account</span>
-                    <span className="block truncate text-xs text-muted-foreground">
-                      {MOCK_CREDENTIALS.email} · {MOCK_CREDENTIALS.password}
-                    </span>
-                  </span>
-                  <ArrowRight className="size-4 text-primary transition-transform group-hover:translate-x-0.5" />
-                </button>
-              )}
 
               <form onSubmit={submit} className="mt-6 space-y-4" noValidate>
                 {error && (

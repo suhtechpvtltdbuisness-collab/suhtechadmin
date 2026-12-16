@@ -4,7 +4,9 @@ import { Eye, EyeOff, ImageIcon, Plus, Star, Trash2 } from "lucide-react";
 import { useState } from "react";
 import { Button, Input, Select, Switch, TagInput, Textarea } from "../ui";
 import { cn, toDateInput } from "../../utils/format";
-import { WEBSITE_URL } from "../../services/config";
+import { assetUrl } from "../../services/config";
+import { useToast } from "../../context/ToastContext";
+import { UploadButton } from "./UploadButton";
 
 // Full class names so Tailwind can see them (repeater sub-field widths on a 6-col grid).
 const SPAN = { 1: "sm:col-span-1", 2: "sm:col-span-2", 3: "sm:col-span-3", 4: "sm:col-span-4", 6: "sm:col-span-6" };
@@ -43,7 +45,8 @@ function RatingInput({ value = 0, onChange }) {
 /** Repeating group of sub-fields, e.g. FAQs, metrics. */
 function Repeater({ field, value, onChange }) {
   const rows = Array.isArray(value) ? value : [];
-  const empty = Object.fromEntries(field.fields.map((f) => [f.name, f.type === "number" ? 0 : ""]));
+  const blank = (f) => f.default ?? (f.type === "number" ? 0 : f.type === "repeater" || f.type === "tags" ? [] : f.type === "switch" ? false : "");
+  const empty = Object.fromEntries(field.fields.map((f) => [f.name, blank(f)]));
   const update = (i, name, v) => {
     const next = rows.map((r, idx) => (idx === i ? { ...r, [name]: v } : r));
     onChange(field.onRowChange ? next.map(field.onRowChange) : next);
@@ -65,7 +68,7 @@ function Repeater({ field, value, onChange }) {
             {field.fields.map((sub) => (
               <div key={sub.name} className={SPAN[sub.span || 3]}>
                 <label className="mb-1 block text-xs font-medium text-muted-foreground">{sub.label}</label>
-                <FieldControl field={sub} value={row[sub.name]} onChange={(v) => update(i, sub.name, v)} compact />
+                <FieldControl field={{ ...sub, name: `${field.name}-${i}-${sub.name}` }} value={row[sub.name]} onChange={(v) => update(i, sub.name, v)} compact />
               </div>
             ))}
           </div>
@@ -74,6 +77,29 @@ function Repeater({ field, value, onChange }) {
       <Button variant="outline" size="sm" onClick={() => onChange([...rows, { ...empty }])}>
         <Plus /> Add {field.itemLabel?.toLowerCase() || "item"}
       </Button>
+    </div>
+  );
+}
+
+/** URL input with an upload button (stores the uploaded file's URL) and preview. */
+function ImageInput({ field, common, value, onChange }) {
+  const toast = useToast();
+  return (
+    <div className="space-y-2">
+      <div className="flex gap-2">
+        <Input {...common} type="text" placeholder={field.placeholder || "https://… or upload"} value={value ?? ""} onChange={(e) => onChange(e.target.value)} />
+        <UploadButton multiple={false} label="Upload" onUploaded={([file]) => onChange(file.url)} onError={(e) => toast.error(e.message)} />
+      </div>
+      <div className="flex aspect-video max-h-44 items-center justify-center overflow-hidden rounded-lg border border-dashed border-border bg-muted/40">
+        {value ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={assetUrl(value)} alt="Preview" className="size-full object-cover" />
+        ) : (
+          <span className="flex items-center gap-2 text-xs text-muted-foreground">
+            <ImageIcon className="size-4" /> Image preview
+          </span>
+        )}
+      </div>
     </div>
   );
 }
@@ -136,22 +162,10 @@ export function FieldControl({ field, value, onChange, error, compact }) {
       return <RatingInput value={Number(value) || 0} onChange={onChange} />;
     case "password":
       return <PasswordInput {...common} value={value ?? ""} onChange={(e) => onChange(e.target.value)} autoComplete="new-password" />;
+    case "asset":
+      return <Input {...common} readOnly disabled={false} value={assetUrl(value) ?? ""} onFocus={(e) => e.target.select()} />;
     case "image":
-      return (
-        <div className="space-y-2">
-          <Input {...common} type="url" placeholder={field.placeholder || "https://…"} value={value ?? ""} onChange={(e) => onChange(e.target.value)} />
-          <div className="flex aspect-video max-h-44 items-center justify-center overflow-hidden rounded-lg border border-dashed border-border bg-muted/40">
-            {value ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={value.startsWith("/") ? `${WEBSITE_URL}${value}` : value} alt="Preview" className="size-full object-cover" />
-            ) : (
-              <span className="flex items-center gap-2 text-xs text-muted-foreground">
-                <ImageIcon className="size-4" /> Image preview
-              </span>
-            )}
-          </div>
-        </div>
-      );
+      return <ImageInput field={field} common={common} value={value} onChange={onChange} />;
     case "repeater":
       return <Repeater field={field} value={value} onChange={onChange} />;
     default:

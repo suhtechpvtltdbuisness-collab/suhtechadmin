@@ -1,12 +1,12 @@
 import { Home, Info, Mail, Menu, Search } from "lucide-react";
 
 /**
- * Website CMS schema. Each page is a singleton document edited in /content.
+ * Website CMS schema. Each tab is one API page (same slug) edited in /content.
  * To expose a new editable block: add a section + fields here and give it a
- * default below — the editor, mock storage and API payload follow automatically.
+ * default below — the editor and API payload follow automatically.
  * Field types are the same as resource forms (text, textarea, image, tags, repeater, switch…).
  *
- * Real API: GET/PUT {API}/cms/<page> → { content: {...} }
+ * Saved to the `content` object of /admin/pages (see services/cms.service.js).
  */
 const rows = (name, label, itemLabel, fields) => ({ name, label, type: "repeater", itemLabel, fields, full: true });
 

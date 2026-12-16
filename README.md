@@ -1,7 +1,7 @@
 # SUH Tech Admin
 
-Standalone admin console for the SUH Tech website. It is a separate Next.js app
-and talks to the website only through its API (`/api/*` in the website project).
+Standalone admin console for the SUH Tech website. It is a Next.js app that talks
+to the SUH Tech API (`https://api.suhtech.top/api/v1`).
 
 ```bash
 npm install
@@ -9,66 +9,42 @@ cp .env.example .env.local
 npm run dev        # http://localhost:3001
 ```
 
-Demo login (mock mode): `admin@suhtech.in` / `admin123`
+Sign in with an API admin account. There is no demo mode; the panel works on live data.
+
+The API only accepts browser requests from allowed origins (CORS). `http://localhost:3001`
+is allowed. Add the panel's own domain to the API's allow-list before deploying it.
+
+## Testing the API
+
+```bash
+API_EMAIL=you@example.com API_PASSWORD='...' node scripts/api-test.mjs
+```
+
+It creates temporary records, deletes them again and finishes by logging out,
+which revokes every token of that account. Latest results: `API_TEST_REPORT.md`.
 
 ## Folder structure
 
 ```
 src/
-  app/                       routes only (thin files)
-    layout.js                html, theme, providers
-    login/page.js
-    (panel)/layout.js        sidebar + topbar + auth guard
-    (panel)/page.js          dashboard
-    (panel)/<module>/page.js <ResourcePage resource="<key>" />
-  components/
-    ui/                      Button, Input, Badge, Modal, Drawer, Logo…
-    data/                    DataTable (table on desktop, cards on mobile), Pagination
-    resource/                ResourcePage, ResourceForm, ResourceDetail
-    dashboard/               KPI cards, chart, widgets
-    layout/                  Sidebar, Topbar, Ctrl+K menu
-    auth/  settings/  providers/
+  app/            routes only (thin files)
+  components/     ui, data (table), resource (list/form/detail/upload), dashboard, layout
   config/
-    navigation.js            sidebar menu
-    resources/*.js           one file per module: columns, filters, form fields
+    navigation.js   sidebar menu
+    resources/*.js  one file per module: endpoint, columns, filters, form fields
+    cms.js          fields of the "Page content" editor
   services/
-    config.js                env settings (mock ↔ real API)
-    http.js                  fetch wrapper (base URL + Bearer token)
-    resource.service.js      generic CRUD used by every module
-    auth / dashboard / settings services
-  mock/                      demo data (localStorage)
-  context/                   AuthContext, ToastContext
-  hooks/                     useResource (search, filter, sort, paging, CRUD)
-  utils/  lib/
+    http.js             fetch wrapper (token, envelope, errors)
+    resource.service.js generic CRUD used by every module
+    auth / cms / dashboard / media / settings services
+  context/  hooks/  utils/  lib/
 ```
 
-## Connecting the real API
+## Page content
 
-In `.env.local`:
-
-```
-NEXT_PUBLIC_USE_MOCK=false
-NEXT_PUBLIC_API_URL=http://localhost:3000/api      # production: https://www.suhtech.top/api
-```
-
-Run the website (`:3000`) and the admin (`:3001`) side by side. The website's API already
-sends `Access-Control-Allow-Origin: *`, so cross-origin calls work.
-
-Each module's `endpoint` is set in `src/config/resources/<module>.js`. Expected contract:
-
-| Action | Request | Response |
-|---|---|---|
-| List   | `GET {endpoint}?search=&page=&limit=&sortBy=&order=&<filter>=` | `{ success, <items>: [...], total? }` |
-| Get    | `GET {endpoint}/:id` | `{ success, <item>: {...} }` |
-| Create | `POST {endpoint}` | `{ success, <item>: {...} }` |
-| Update | `PUT {endpoint}/:id` | `{ success, <item>: {...} }` |
-| Delete | `DELETE {endpoint}/:id` | `{ success }` |
-
-The key name of the array/object doesn't matter (`http.js` detects it). If `total` is
-missing, search/filter/paging happen in the browser. A `401` logs the admin out.
-
-Still missing on the website API: `/cms/:page`, `/services`, `/users`, `/settings`, `PUT /auth/me`,
-and `status` / `source` / `notes` fields on the `Contact` model.
+Each tab of **Page content** is saved as an API page with the slug `home`, `about`,
+`contact`, `navigation` or `seo`, with the values in its `content` field. The website
+reads them from `GET /public/pages/:slug`.
 
 ## Adding a module
 

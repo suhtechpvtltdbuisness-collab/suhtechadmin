@@ -1,33 +1,41 @@
 import { Layers } from "lucide-react";
-import { slugify } from "../../utils/format";
+import { activeColumn, activeField, activeFilter, autoSlug, orderField, seoFields, slugField } from "./common";
 
-/** Service pages (src/models/Service.js). API route /api/services still needs to be added. */
 export const services = {
   key: "services",
-  endpoint: "/services",
+  endpoint: "/admin/services",
   title: "Services",
   singular: "Service",
   icon: Layers,
   description: "Services listed on the website and their detail pages.",
-  searchFields: ["title", "subtitle", "slug"],
   titleKey: "title",
   columns: [
-    { key: "title", label: "Service", type: "primary", subtitle: "subtitle" },
+    { key: "title", label: "Service", type: "primary", image: "image", subtitle: "shortDescription" },
     { key: "technologies", label: "Technologies", type: "tags", sortable: false, hideBelow: "lg" },
-    { key: "isActive", label: "Visible", type: "boolean", labels: ["Visible", "Hidden"], toggle: true },
+    { key: "sortOrder", label: "Order", type: "number", hideBelow: "xl" },
+    activeColumn(),
     { key: "createdAt", label: "Added", type: "date", hideBelow: "lg" },
   ],
-  filters: [{ key: "isActive", label: "Visibility", options: [{ value: true, label: "Visible" }, { value: false, label: "Hidden" }] }],
-  defaults: { isActive: true, faqs: [] },
+  filters: [activeFilter()],
+  defaults: { isActive: true, sortOrder: 0, faqs: [], process: [] },
   fields: [
     { type: "section", label: "Basics" },
     { name: "title", label: "Title", required: true },
-    { name: "slug", label: "Slug", required: true },
-    { name: "subtitle", label: "Subtitle", full: true },
+    slugField,
+    { name: "shortDescription", label: "Short description", type: "textarea", rows: 2 },
     { name: "overview", label: "Overview", type: "textarea" },
+    { name: "icon", label: "Icon", placeholder: "code" },
+    orderField,
+    { name: "image", label: "Image", type: "image" },
     { type: "section", label: "Details" },
     { name: "outcomes", label: "Outcomes", type: "tags" },
-    { name: "process", label: "Process steps", type: "tags" },
+    {
+      name: "process",
+      label: "Process steps",
+      type: "repeater",
+      itemLabel: "Step",
+      fields: [{ name: "title", label: "Title", span: 2 }, { name: "description", label: "Description", span: 4 }],
+    },
     { name: "technologies", label: "Technologies", type: "tags" },
     { name: "pricing", label: "Pricing lines", type: "tags", placeholder: "Starting at ₹25,000" },
     {
@@ -35,13 +43,10 @@ export const services = {
       label: "FAQs",
       type: "repeater",
       itemLabel: "FAQ",
-      fields: [
-        { name: "q", label: "Question", span: 6 },
-        { name: "a", label: "Answer", span: 6 },
-      ],
+      fields: [{ name: "question", label: "Question", span: 6 }, { name: "answer", label: "Answer", span: 6 }],
     },
-    { name: "isActive", label: "Visible on website", type: "switch" },
+    activeField(),
+    ...seoFields,
   ],
-  compute: (next, prev) =>
-    next.title !== prev.title && (!prev.slug || prev.slug === slugify(prev.title)) ? { ...next, slug: slugify(next.title) } : next,
+  compute: autoSlug,
 };
