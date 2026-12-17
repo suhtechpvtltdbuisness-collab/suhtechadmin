@@ -168,7 +168,7 @@ export const cmsPages = [
         title: "Footer",
         fields: [
           { name: "footer.about", label: "Footer blurb", type: "textarea", rows: 2, full: true },
-          { name: "footer.copyright", label: "Copyright line", full: true },
+          { name: "footer.copyright", label: "Copyright line", full: true, hint: "Leave empty to show the default line with the current year." },
           { name: "social.linkedin", label: "LinkedIn", type: "url" },
           { name: "social.twitter", label: "X / Twitter", type: "url" },
           { name: "social.facebook", label: "Facebook", type: "url" },
@@ -297,7 +297,8 @@ export const cmsDefaults = {
       note: "18% GST Applicable On All Orders",
       plans: [
         { name: "Startup", price: "4,999", popular: "", features: "Domain\nSSL Secure Hosting\nSocial Media Integration\nWebsite Color Customization\nMobile-Friendly Design\nSEO Friendly" },
-        { name: "Enterprise", price: "17,999", popular: "Popular", features: "" },
+        { name: "Enterprise", price: "17,999", popular: "Popular", features: "Domain\nSSL Secure Hosting\nSocial Media Integration\nWebsite Color Customization\nMobile-Friendly Design\nSEO Friendly\nLive Chat\nWhatsApp Integration\nGoogle Maps Integration\nLayout Customization\nEditor Access\nAdmin Access\nContent Management System (CMS)\nGoogle Analytics Setup\nGoogle Search Console Setup\nGoogle Ads Tracking Setup\nVideo Tutorials\nEcommerce Functionality\nNo Of Pages\nBusiness Email Accounts\nRevision Drafts\nAdd-On Content\nPost-Delivery Technical Support" },
+        { name: "Business", price: "8,999", popular: "", features: "Domain\nSSL Secure Hosting\nSocial Media Integration\nWebsite Color Customization\nMobile-Friendly Design\nSEO Friendly\nLive Chat\nWhatsApp Integration\nGoogle Maps Integration\nLayout Customization\nEditor Access\nAdmin Access\nContent Management System (CMS)\nGoogle Analytics Setup\nGoogle Search Console Setup" },
       ],
     },
   },
@@ -315,15 +316,25 @@ export const cmsDefaults = {
     ],
   },
   contact: {
-    heading: "Let's Connect",
-    subheading: "Tell us about your project and we'll get back within one business day.",
+    heading: "Got questions? We're always here to help",
+    subheading: "We're open to feedback, collabs, or curious minds. Drop us a message.",
     email: "reply@suhtech.in",
     phone: "+91-8178939033",
     address: "Tower A, Global Technology Park, Marathahalli Outer Ring Road, Bengaluru",
     mapUrl: "",
     hours: "",
-    footer: { about: "Web App Development & DevOps Services.", copyright: "© SUH Tech Private Limited. All rights reserved." },
-    social: { linkedin: "https://www.linkedin.com/company/suhtech", twitter: "https://twitter.com/suhtech", facebook: "https://www.facebook.com/suhtech", instagram: "" },
+    footer: {
+      about:
+        "We are an end-to-end IT services and product engineering studio helping fintech, SaaS, health, and commerce teams launch secure, SEO-friendly digital experiences.",
+      // Empty keeps the website's own line, which shows the current year.
+      copyright: "",
+    },
+    social: {
+      linkedin: "https://www.linkedin.com/company/suh-tech/",
+      twitter: "",
+      facebook: "https://www.facebook.com/profile.php?id=61571524414304#",
+      instagram: "https://www.instagram.com/suhtechpvtltd/",
+    },
   },
   navigation: {
     links: [
