@@ -22,6 +22,7 @@ function PageForm({ page, dirty, onDraftChange }) {
   const [form, setForm] = useState(() => drafts.get(page.key) || null);
   const [errors, setErrors] = useState({});
   const [saving, setSaving] = useState(false);
+  const [current, setCurrent] = useState(0);
 
   const load = useCallback(() => {
     if (drafts.has(page.key)) return;
@@ -40,6 +41,9 @@ function PageForm({ page, dirty, onDraftChange }) {
   }
 
   const sections = page.generate ? page.generate(form) : page.sections;
+
+  // One section is shown at a time; the chips above switch between them.
+  const shown = Math.min(current, Math.max(sections.length - 1, 0));
 
   const change = (name, v) => {
     const next = setPath(drafts.get(page.key) || form, name, v);
@@ -62,7 +66,9 @@ function PageForm({ page, dirty, onDraftChange }) {
     setErrors(errs);
     const firstError = Object.keys(errs)[0];
     if (firstError) {
-      document.getElementById(firstError)?.focus();
+      // Open the section holding the error before focusing the field.
+      setCurrent(sections.findIndex((s) => s.fields.some((f) => f.name === firstError)));
+      setTimeout(() => document.getElementById(firstError)?.focus(), 0);
       return;
     }
     setSaving(true);
@@ -86,7 +92,27 @@ function PageForm({ page, dirty, onDraftChange }) {
           Nothing here yet. Run the website content import once to load these sections.
         </Card>
       )}
-      {sections.map((section) => (
+      {sections.length > 1 && (
+        <nav className="sticky top-16 z-10 flex flex-wrap gap-2 bg-background py-2" aria-label="Sections">
+          {sections.map((section, i) => (
+            <button
+              key={section.title}
+              type="button"
+              onClick={() => setCurrent(i)}
+              aria-current={i === shown ? "true" : undefined}
+              className={cn(
+                "rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors",
+                i === shown
+                  ? "border-primary bg-primary/10 text-primary"
+                  : "border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground"
+              )}
+            >
+              {section.title}
+            </button>
+          ))}
+        </nav>
+      )}
+      {sections.slice(shown, shown + 1).map((section) => (
         <Card key={section.title}>
           <CardHeader title={section.title} description={section.description} />
           <CardBody>

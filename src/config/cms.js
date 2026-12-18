@@ -159,7 +159,7 @@ export const cmsPages = [
           { name: "subheading", label: "Sub-heading" },
           { name: "email", label: "Email", type: "email" },
           { name: "phone", label: "Phone", type: "tel" },
-          { name: "address", label: "Address", type: "textarea", rows: 2, full: true, hint: "Not shown on the Contact page. Add office addresses in Other sections → Offices." },
+          { name: "address", label: "Address", type: "textarea", rows: 2, full: true, hint: "Not shown on the Contact page. Add office addresses in Other sections → Office addresses." },
           { name: "mapUrl", label: "Google Maps embed URL", type: "url", full: true },
           { name: "hours", label: "Working hours", placeholder: "Mon–Sat, 10am–7pm IST" },
         ],
@@ -205,7 +205,7 @@ export const cmsPages = [
     key: "sections",
     label: "Other sections",
     icon: LayoutList,
-    description: "Industries, Why choose us, cities, Services and Careers banners, offices, footer links, popup, Privacy and Terms.",
+    description: "Industries, Why choose us, cities, Services and Careers banners, office addresses, footer links, popup, Privacy and Terms.",
     // The form is built from the saved content, so it needs no field list here.
     generate: (content) => sectionsFromContent(content),
   },
@@ -246,10 +246,13 @@ function fieldFor(name, key, value) {
   return long ? { name, label, type: "textarea", rows: 4, full: true, hint: "One item per line for lists; **text** is bold." } : { name, label };
 }
 
+/** Chip and card titles that read better than the block key. */
+const TITLES = { offices: "Office addresses" };
+
 /** One form section per top-level block of the "sections" page. */
 function sectionsFromContent(content) {
   return Object.entries(content || {}).map(([block, values]) => ({
-    title: words(block),
+    title: TITLES[block] || words(block),
     fields: Object.entries(values || {}).map(([key, value]) => fieldFor(`${block}.${key}`, key, value)),
   }));
 }
