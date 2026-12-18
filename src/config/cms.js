@@ -1,4 +1,4 @@
-import { Home, Info, Mail, Menu, Search } from "lucide-react";
+import { Home, Info, LayoutList, Mail, Menu, Search } from "lucide-react";
 
 /**
  * Website CMS schema. Each tab is one API page (same slug) edited in /content.
@@ -202,6 +202,14 @@ export const cmsPages = [
     ],
   },
   {
+    key: "sections",
+    label: "Other sections",
+    icon: LayoutList,
+    description: "Industries, Why choose us, cities, Services and Careers banners, offices, footer links, popup, Privacy and Terms.",
+    // The form is built from the saved content, so it needs no field list here.
+    generate: (content) => sectionsFromContent(content),
+  },
+  {
     key: "seo",
     label: "SEO",
     icon: Search,
@@ -217,6 +225,34 @@ export const cmsPages = [
     })),
   },
 ];
+
+const words = (key) => {
+  const text = key.replace(/([A-Z])/g, " $1").toLowerCase();
+  return text[0].toUpperCase() + text.slice(1);
+};
+
+const LONG = /^(html|text|intro|description|content|items|expertise|address|subheading|links)$/i;
+
+function fieldFor(name, key, value) {
+  const label = words(key);
+  if (Array.isArray(value)) {
+    const row = Object.assign({}, ...value);
+    return rows(name, label, "Item", Object.entries(row).map(([k, v]) => ({ ...fieldFor(k, k, v), span: 6 })));
+  }
+  if (typeof value === "boolean") return { name, label, type: "switch" };
+  if (/image/i.test(key)) return { name, label, type: "image", full: true };
+  if (key === "html") return { name, label: "Page text (HTML)", type: "richtext", rows: 24, full: true };
+  const long = LONG.test(key) || String(value).length > 80 || String(value).includes("\n");
+  return long ? { name, label, type: "textarea", rows: 4, full: true, hint: "One item per line for lists; **text** is bold." } : { name, label };
+}
+
+/** One form section per top-level block of the "sections" page. */
+function sectionsFromContent(content) {
+  return Object.entries(content || {}).map(([block, values]) => ({
+    title: words(block),
+    fields: Object.entries(values || {}).map(([key, value]) => fieldFor(`${block}.${key}`, key, value)),
+  }));
+}
 
 const stat = (value, label, caption) => ({ value, label, caption });
 const step = (title, description) => ({ title, description });

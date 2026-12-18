@@ -12,7 +12,7 @@ import { Button, Card, CardBody, CardHeader, FormField, PageHeader } from "../ui
 import { cn, getPath, setPath } from "../../utils/format";
 
 // The public site serves its About page at /industries.
-const SITE_PATH = { home: "/", about: "/industries", contact: "/contact", navigation: "/", seo: "/" };
+const SITE_PATH = { sections: "/", home: "/", about: "/industries", contact: "/contact", navigation: "/", seo: "/" };
 
 /** Unpublished edits by page key. Module-level so they survive switching tabs or admin screens. */
 const drafts = new Map();
@@ -39,6 +39,8 @@ function PageForm({ page, dirty, onDraftChange }) {
     );
   }
 
+  const sections = page.generate ? page.generate(form) : page.sections;
+
   const change = (name, v) => {
     const next = setPath(drafts.get(page.key) || form, name, v);
     drafts.set(page.key, next);
@@ -56,7 +58,7 @@ function PageForm({ page, dirty, onDraftChange }) {
 
   const save = async (e) => {
     e.preventDefault();
-    const errs = validate({ fields: page.sections.flatMap((s) => s.fields) }, form);
+    const errs = validate({ fields: sections.flatMap((s) => s.fields) }, form);
     setErrors(errs);
     const firstError = Object.keys(errs)[0];
     if (firstError) {
@@ -79,7 +81,12 @@ function PageForm({ page, dirty, onDraftChange }) {
 
   return (
     <form onSubmit={save} noValidate className="space-y-4">
-      {page.sections.map((section) => (
+      {!sections.length && (
+        <Card className="p-6 text-sm text-muted-foreground">
+          Nothing here yet. Run the website content import once to load these sections.
+        </Card>
+      )}
+      {sections.map((section) => (
         <Card key={section.title}>
           <CardHeader title={section.title} description={section.description} />
           <CardBody>
