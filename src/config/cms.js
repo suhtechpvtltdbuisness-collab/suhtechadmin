@@ -159,7 +159,7 @@ export const cmsPages = [
           { name: "subheading", label: "Sub-heading" },
           { name: "email", label: "Email", type: "email" },
           { name: "phone", label: "Phone", type: "tel" },
-          { name: "address", label: "Address", type: "textarea", rows: 2, full: true },
+          { name: "address", label: "Address", type: "textarea", rows: 2, full: true, hint: "Not shown on the Contact page. Add office addresses in Other sections → Offices." },
           { name: "mapUrl", label: "Google Maps embed URL", type: "url", full: true },
           { name: "hours", label: "Working hours", placeholder: "Mon–Sat, 10am–7pm IST" },
         ],
